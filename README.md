@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Twiggy Genie
 
-## Getting Started
+Order food from any AI assistant over MCP. One Next.js app holds the Twiggy commerce backend,
+the Twiggy MCP server and Genie, the web chat agent that uses the same MCP tools.
 
-First, run the development server:
+## Setup
+
+Needs Node 22 or newer, pnpm and a Postgres database (Neon's free tier works).
+
+1. `pnpm install`
+2. Copy `.env.example` to `.env.local` and fill it in.
+3. `pnpm db:setup` creates the tables and loads the dataset. It is safe to re-run.
+4. `pnpm dev`, then open http://localhost:3000/api/health. It should report 120 restaurants
+   and 3000 dishes.
+
+`pnpm test` needs no database or keys. It runs the real migrations on an in-memory Postgres.
+
+## Get a test token
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+curl -X POST http://localhost:3000/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Returns `{"token":"twg_..."}` for a new user with that profile, valid for 7 days. Send it to the
+MCP server as `Authorization: Bearer <token>`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `diet`: `veg`, `eggetarian`, `jain` or `nonveg`
+- `allergens`: `gluten`, `tree_nut`, `peanut`, `soy`, `dairy`, `egg`, `shellfish`. Common words
+  such as "milk" or "prawns" also work. Anything we can't check is rejected with a 400.
+- `city`: Bengaluru, Mumbai, Delhi, Hyderabad, Pune or Chennai
+- `budget`: rupees per order, optional
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Delivery ETA
 
-## Learn More
+`prep_minutes + distance_km × 2 + 5`, rounded up. Distance is a straight line from the restaurant
+to the user's address, or to the city centre if we have no exact address.
 
-To learn more about Next.js, take a look at the following resources:
+## Status
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Feature | Status |
+|---|---|
+| Schema, dataset seed, description sanitising | Done |
+| `POST /api/eval/token` | Done |
+| Diet and allergen rules | Written and tested, not yet used by a cart |
+| Sign up, log in, profile (M1) | Not started |
+| Commerce API and order simulator (M2) | Not started |
+| MCP server (M3) | Not started |
+| Genie agent (M4) | Not started |
+| Evals (M6) | Not started |

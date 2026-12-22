@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# keep the example env file in git
+!.env.example
+
+# eval output kept only when promoted
+/evals/results/tmp/

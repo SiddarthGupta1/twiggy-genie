@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
+// Every page and route here is per-user, so Cache Components stays off.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

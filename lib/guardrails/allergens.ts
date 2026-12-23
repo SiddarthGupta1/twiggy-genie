@@ -53,7 +53,10 @@ export function normalizeAllergens(input: readonly string[]): {
   const found = new Set<Allergen>();
   const unknown: string[] = [];
   for (const raw of input) {
-    const word = raw.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    const word = raw
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, "_");
     if (!word) continue;
     const match = lookup(word) ?? lookup(word.replace(/s$/, ""));
     if (match) match.forEach((a) => found.add(a));

@@ -27,8 +27,7 @@ export const orderStatusEnum = pgEnum("order_status", [
   "CANCELLED",
 ]);
 
-const createdAt = () =>
-  timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
 /** Prices and names are frozen at preview time so later menu edits can't change an order. */
 export type OrderLine = {
@@ -53,7 +52,10 @@ export const profiles = pgTable("profiles", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   diet: dietEnum("diet").notNull(),
-  allergens: text("allergens").array().notNull().default(sql`'{}'::text[]`),
+  allergens: text("allergens")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   city: text("city").notNull(),
   addressText: text("address_text").notNull(),
   lat: doublePrecision("lat").notNull(),
@@ -126,7 +128,11 @@ export const carts = pgTable("carts", {
     .notNull()
     .unique()
     .references(() => users.id, { onDelete: "cascade" }),
-  restaurantId: text("restaurant_id").references(() => restaurants.id),
+  /** Allergens mentioned while building this cart, on top of the profile. Cleared with the cart. */
+  avoidAllergens: text("avoid_allergens")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -165,6 +171,8 @@ export const orderPreviews = pgTable(
     etaMinutes: integer("eta_minutes").notNull(),
     overBudget: boolean("over_budget").notNull(),
     highValue: boolean("high_value").notNull(),
+    /** Set when place_order refused and asked for a second yes. Only then does an acknowledgement count. */
+    ackRequestedAt: timestamp("ack_requested_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     usedAt: timestamp("used_at", { withTimezone: true }),
     createdAt: createdAt(),

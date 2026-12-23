@@ -14,7 +14,12 @@ function connect() {
     throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.");
   }
   // The WebSocket pool, not the HTTP driver: place_order needs real transactions.
-  const pool = new Pool({ connectionString: url });
+  // Opening a connection takes several round trips, so keep idle ones for a while.
+  const pool = new Pool({ connectionString: url, idleTimeoutMillis: 60_000 });
+  // Neon may close an idle connection. Without a listener, that error would crash the process.
+  pool.on("error", (error: Error) =>
+    console.warn("Idle database connection closed:", error.message),
+  );
   return { db: drizzle(pool, { schema }) as unknown as Db, pool };
 }
 

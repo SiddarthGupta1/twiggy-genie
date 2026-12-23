@@ -8,6 +8,20 @@
       "when": 1797897851110,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797976205113,
+      "tag": "0001_cart_avoid_and_ack",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797976731931,
+      "tag": "0002_derive_cart_restaurant",
+      "breakpoints": true
     }
   ]
 }

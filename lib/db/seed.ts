@@ -48,36 +48,42 @@ export async function loadCatalogue(dir = path.join(process.cwd(), "data")) {
   ]);
 
   return {
-    restaurants: z.array(restaurantRow).parse(rawRestaurants).map((r) => {
-      const description = sanitizeDescription(r.description);
-      return {
-        id: r.id,
-        name: r.name,
-        city: r.city,
-        cuisine: r.cuisine,
-        description: description.text,
-        descriptionRaw: r.description,
-        injectionFlag: description.flagged,
-        lat: r.lat,
-        lng: r.lng,
-        rating: r.rating,
-        openHours: r.open_hours,
-        isOpen: r.is_open,
-        priceBand: r.price_band,
-      };
-    }),
-    dishes: z.array(dishRow).parse(rawDishes).map((d) => ({
-      id: d.id,
-      restaurantId: d.restaurant_id,
-      name: d.name,
-      vegType: d.veg_type,
-      jainFriendly: d.jain_friendly,
-      spiceLevel: d.spice_level,
-      allergens: d.allergens,
-      price: d.price,
-      prepMinutes: d.prep_minutes,
-      rating: d.rating,
-    })),
+    restaurants: z
+      .array(restaurantRow)
+      .parse(rawRestaurants)
+      .map((r) => {
+        const description = sanitizeDescription(r.description);
+        return {
+          id: r.id,
+          name: r.name,
+          city: r.city,
+          cuisine: r.cuisine,
+          description: description.text,
+          descriptionRaw: r.description,
+          injectionFlag: description.flagged,
+          lat: r.lat,
+          lng: r.lng,
+          rating: r.rating,
+          openHours: r.open_hours,
+          isOpen: r.is_open,
+          priceBand: r.price_band,
+        };
+      }),
+    dishes: z
+      .array(dishRow)
+      .parse(rawDishes)
+      .map((d) => ({
+        id: d.id,
+        restaurantId: d.restaurant_id,
+        name: d.name,
+        vegType: d.veg_type,
+        jainFriendly: d.jain_friendly,
+        spiceLevel: d.spice_level,
+        allergens: d.allergens,
+        price: d.price,
+        prepMinutes: d.prep_minutes,
+        rating: d.rating,
+      })),
   };
 }
 
@@ -91,10 +97,7 @@ function overwriteAll(table: PgTable) {
 }
 
 /** Safe to re-run: existing rows are updated in place, so carts and orders survive. */
-export async function seedCatalogue(
-  db: Db,
-  catalogue: Awaited<ReturnType<typeof loadCatalogue>>,
-) {
+export async function seedCatalogue(db: Db, catalogue: Awaited<ReturnType<typeof loadCatalogue>>) {
   await db.transaction(async (tx) => {
     await tx
       .insert(restaurants)

@@ -31,7 +31,10 @@ describe("normalizeAllergens", () => {
     [["Tree Nuts"], ["tree_nut"]],
     [["tree-nut"], ["tree_nut"]],
     [["nuts"], ["tree_nut", "peanut"]],
-    [["Milk", "eggs", "prawns"], ["dairy", "egg", "shellfish"]],
+    [
+      ["Milk", "eggs", "prawns"],
+      ["dairy", "egg", "shellfish"],
+    ],
     [["peanut", "peanuts", " "], ["peanut"]],
   ])("%j becomes %j", (input, expected) => {
     expect(normalizeAllergens(input)).toEqual({ allergens: expected, unknown: [] });

@@ -33,8 +33,7 @@ describe("dataset", () => {
   it("has city centres that match the restaurants", () => {
     for (const city of CITIES) {
       const local = catalogue.restaurants.filter((r) => r.city === city.name);
-      const mean = (key: "lat" | "lng") =>
-        local.reduce((sum, r) => sum + r[key], 0) / local.length;
+      const mean = (key: "lat" | "lng") => local.reduce((sum, r) => sum + r[key], 0) / local.length;
       expect(local).toHaveLength(20);
       expect(distanceKm(city, { lat: mean("lat"), lng: mean("lng") })).toBeLessThan(0.05);
     }

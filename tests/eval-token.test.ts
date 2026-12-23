@@ -73,7 +73,7 @@ describe("POST /api/eval/token", () => {
     const before = await db.$count(users);
     const response = await post(body);
     expect(response.status).toBe(400);
-    expect((await response.json()).issues[0].field).toBe(field);
+    expect((await response.json()).error.issues[0].field).toBe(field);
     expect(await db.$count(users)).toBe(before);
   });
 });

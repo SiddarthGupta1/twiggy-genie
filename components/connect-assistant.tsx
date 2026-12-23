@@ -43,7 +43,8 @@ const APPS: App[] = [
   },
 ];
 
-export function ConnectAssistant() {
+/** `origin` is the site's public address. Without one, as on localhost, the current address is used. */
+export function ConnectAssistant({ origin }: { origin?: string }) {
   const router = useRouter();
   const [app, setApp] = useState(APPS[0]);
   const [created, setCreated] = useState<{ app: App; config: string } | null>(null);
@@ -57,7 +58,7 @@ export function ConnectAssistant() {
     setMessage("");
     try {
       const { token } = await api<{ token: string }>("/api/tokens", "POST", { label: app.label });
-      setCreated({ app, config: app.config(`${window.location.origin}/mcp`, token) });
+      setCreated({ app, config: app.config(`${origin ?? window.location.origin}/mcp`, token) });
       setCopied(false);
       router.refresh();
     } catch (error) {

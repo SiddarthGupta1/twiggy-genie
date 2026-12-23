@@ -42,12 +42,20 @@ export async function readBody<T extends z.ZodType>(request: Request, schema: T)
 
 type Context<P> = { db: Db; user: AuthedUser; request: NextRequest; params: P };
 
-/** A route that needs a signed-in user. The user always comes from the credentials. */
+/**
+ * A route that needs a signed-in user. The user always comes from the credentials.
+ * With `sessionOnly`, a bearer token isn't enough: a connected assistant can order, but it
+ * can't loosen the user's allergies or create more tokens.
+ */
 export function withUser<P = Record<never, never>>(
   handler: (context: Context<P>) => Promise<unknown>,
+  { sessionOnly = false } = {},
 ) {
   return (request: NextRequest, route: { params: Promise<P> }) =>
     respond(async () => {
+      if (sessionOnly && request.headers.has("authorization")) {
+        return errorResponse(403, "SESSION_REQUIRED", "Log in on the website to do this.");
+      }
       const db = getDb();
       const user = await authenticate(db, request);
       if (!user) return errorResponse(401, "UNAUTHENTICATED", "Log in to continue.");

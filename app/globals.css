@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+
+  --color-page: #f3f7f1;
+  --color-surface: #ffffff;
+  --color-ink: #17231b;
+  --color-muted: #56655b;
+  --color-line: #d7e1d6;
+  --color-leaf: #17703c;
+  --color-leaf-deep: #0f5129;
+  --color-leaf-soft: #e0efe2;
+  --color-chilli: #b8321f;
+  --color-chilli-soft: #fbe9e5;
+  --color-marigold: #d18a00;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+  }
+  .btn-primary {
+    @apply bg-leaf hover:bg-leaf-deep text-white;
+  }
+  .btn-quiet {
+    @apply border-line bg-surface hover:border-leaf text-ink border;
+  }
+  .btn-danger {
+    @apply bg-chilli text-white hover:opacity-90;
+  }
+  .card {
+    @apply border-line bg-surface rounded-xl border;
+  }
+  .input {
+    @apply border-line bg-surface min-h-10 w-full rounded-lg border px-3 text-base sm:text-sm;
+  }
+  .choice {
+    @apply border-line bg-surface has-checked:border-leaf has-checked:bg-leaf-soft flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm;
+  }
+  .choice input {
+    accent-color: var(--color-leaf);
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  .link {
+    @apply text-leaf font-semibold underline-offset-4 hover:underline;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(23 35 27 / 0.45);
 }

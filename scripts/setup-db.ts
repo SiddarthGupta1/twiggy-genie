@@ -10,7 +10,9 @@ async function main() {
   const catalogue = await loadCatalogue();
   await seedCatalogue(db, catalogue);
   const flagged = catalogue.restaurants.filter((r) => r.injectionFlag).map((r) => r.id);
-  console.log(`Seeded ${catalogue.restaurants.length} restaurants, ${catalogue.dishes.length} dishes.`);
+  console.log(
+    `Seeded ${catalogue.restaurants.length} restaurants, ${catalogue.dishes.length} dishes.`,
+  );
   console.log(`Sanitised ${flagged.length} descriptions: ${flagged.join(", ")}`);
 }
 

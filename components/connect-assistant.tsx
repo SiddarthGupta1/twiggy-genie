@@ -13,16 +13,19 @@ type App = {
 
 const asJson = (server: object) => JSON.stringify({ mcpServers: { twiggy: server } }, null, 2);
 
+/** Without the outer braces, for a file that already holds other settings. */
+const asEntry = (server: object) => asJson(server).split("\n").slice(1, -1).join("\n") + ",";
+
 const APPS: App[] = [
   {
     label: "Claude Desktop",
     steps:
-      "In Claude Desktop, open Settings, then Developer, then Edit Config. Paste this into the file, save it and restart Claude Desktop. Your computer needs Node.js.",
+      "You need Node.js on your computer. In Claude Desktop, open Settings, then Developer, then Edit Config, and open claude_desktop_config.json in a text editor. Paste this right after the first { and keep everything else. If the file already has mcpServers, add only the twiggy part inside it. Save, then quit Claude Desktop completely and open it again.",
     // Claude Desktop starts local programs, so mcp-remote passes messages on to our URL. The
     // header value sits in env because Windows splits arguments that contain a space. The version
     // is pinned because this program handles the user's token.
     config: (url, token) =>
-      asJson({
+      asEntry({
         command: "npx",
         args: ["-y", "mcp-remote@0.19.1", url, "--header", "Authorization:${TWIGGY_AUTH}"],
         env: { TWIGGY_AUTH: `Bearer ${token}` },

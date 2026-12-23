@@ -13,6 +13,7 @@ export function SiteHeader() {
   const links = [
     { href: "/restaurants", label: "Restaurants" },
     { href: "/orders", label: "Orders" },
+    { href: "/connect", label: "Connect" },
     { href: "/profile", label: "Profile" },
     { href: "/cart", label: count > 0 ? `Cart (${count})` : "Cart" },
   ];

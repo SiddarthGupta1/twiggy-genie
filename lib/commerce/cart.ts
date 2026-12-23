@@ -116,12 +116,17 @@ export async function viewCart(db: Db, user: AuthedUser): Promise<CartView> {
   return toView(user, { avoidAllergens: cart?.avoidAllergens ?? [], ...contents });
 }
 
-/** Adds to whatever is already there: adding 2 to a line of 1 makes 3. */
-export async function addToCart(
-  db: Db,
-  user: AuthedUser,
-  input: { dishId: string; quantity?: number; avoidAllergens?: readonly string[] },
-): Promise<CartView> {
+type AddInput = {
+  dishId: string;
+  quantity?: number;
+  avoidAllergens?: readonly string[];
+  /** "add" (the default) turns a line of 1 plus 2 into 3. "set" makes it exactly 2. */
+  mode?: "add" | "set";
+  /** Drops the other dishes, but only if this one is allowed. Keeps the avoid list. */
+  replaceCart?: boolean;
+};
+
+export async function addToCart(db: Db, user: AuthedUser, input: AddInput): Promise<CartView> {
   const adding = input.quantity ?? 1;
   assertQuantity(adding);
   const newAvoid = parseAvoid(input.avoidAllergens ?? []);
@@ -135,30 +140,32 @@ export async function addToCart(
     if (!found) throw new CommerceError("NOT_FOUND", `There is no dish with id ${input.dishId}.`);
     const { dish, restaurant } = found;
     const current = await loadCartForUpdate(tx, user.userId);
+    const kept = input.replaceCart ? [] : current.lines;
 
     // An allergen mentioned once applies to the whole cart, including what's already in it.
-    const avoidAllergens = [...new Set([...current.avoidAllergens, ...newAvoid])];
+    const avoidAllergens = mergeAvoid(current.avoidAllergens, newAvoid);
     const block =
       restaurantBlock(user, restaurant) ??
       dishBlock(user, dish, avoidAllergens) ??
-      current.lines
+      kept
         .map((line) => dishBlock(user, line.dish, avoidAllergens))
         .find((reason) => reason !== null);
     if (block) throw new CommerceError(block.code, block.message);
 
-    if (current.restaurant && current.restaurant.id !== restaurant.id) {
+    if (kept.length > 0 && current.restaurant && current.restaurant.id !== restaurant.id) {
       throw new CommerceError(
         "OTHER_RESTAURANT",
         `The cart already has dishes from ${current.restaurant.name}. Clear it before ordering from ${restaurant.name}.`,
       );
     }
-    const others = current.lines.filter((line) => line.dish.id !== dish.id);
-    const existing = current.lines.find((line) => line.dish.id === dish.id);
-    const quantity = (existing?.quantity ?? 0) + adding;
+    const others = kept.filter((line) => line.dish.id !== dish.id);
+    const existing = kept.find((line) => line.dish.id === dish.id);
+    const quantity = adding + (input.mode === "set" ? 0 : (existing?.quantity ?? 0));
     assertQuantity(quantity);
 
-    if (avoidAllergens.length > current.avoidAllergens.length) {
-      await tx.update(carts).set({ avoidAllergens }).where(eq(carts.id, current.cartId));
+    await saveAvoid(tx, current, avoidAllergens);
+    if (input.replaceCart) {
+      await tx.delete(cartItems).where(eq(cartItems.cartId, current.cartId));
     }
     await tx
       .insert(cartItems)
@@ -170,13 +177,18 @@ export async function addToCart(
   });
 }
 
-/** Sets the exact quantity of a dish already in the cart. Zero removes it. */
+/**
+ * Sets the exact quantity of a dish already in the cart. Zero removes it. Removing the last
+ * dish keeps the avoid list, so swapping one dish for another can't forget an allergy.
+ */
 export async function updateCartItem(
   db: Db,
   user: AuthedUser,
-  { dishId, quantity }: { dishId: string; quantity: number },
+  input: { dishId: string; quantity: number; avoidAllergens?: readonly string[] },
 ): Promise<CartView> {
+  const { dishId, quantity } = input;
   if (quantity !== 0) assertQuantity(quantity);
+  const newAvoid = parseAvoid(input.avoidAllergens ?? []);
   return db.transaction(async (tx) => {
     const current = await loadCartForUpdate(tx, user.userId);
     if (!current.lines.some((line) => line.dish.id === dishId)) {
@@ -185,15 +197,15 @@ export async function updateCartItem(
     const lines = current.lines
       .map((line) => (line.dish.id === dishId ? { ...line, quantity } : line))
       .filter((line) => line.quantity > 0);
-    if (lines.length === 0) {
-      await emptyCart(tx, current.cartId);
-      return toView(user, EMPTY_CART);
-    }
+    // Never refused: a cart that breaks a new rule reports it as `problem` and can't be ordered.
+    const avoidAllergens = mergeAvoid(current.avoidAllergens, newAvoid);
+    await saveAvoid(tx, current, avoidAllergens);
 
     const row = and(eq(cartItems.cartId, current.cartId), eq(cartItems.dishId, dishId));
     if (quantity === 0) await tx.delete(cartItems).where(row);
     else await tx.update(cartItems).set({ quantity }).where(row);
-    return toView(user, { ...current, lines });
+    const restaurant = lines.length > 0 ? current.restaurant : null;
+    return toView(user, { avoidAllergens, restaurant, lines });
   });
 }
 
@@ -206,6 +218,19 @@ export async function clearCart(db: Db, user: AuthedUser): Promise<CartView> {
 /** Removes everything, including any allergens mentioned for this cart. */
 export async function emptyCart(tx: Db, cartId: string) {
   await tx.delete(carts).where(eq(carts.id, cartId));
+}
+
+function mergeAvoid(current: readonly string[], added: readonly string[]): string[] {
+  return [...new Set([...current, ...added])];
+}
+
+async function saveAvoid(
+  tx: Db,
+  cart: { cartId: string; avoidAllergens: string[] },
+  avoidAllergens: string[],
+) {
+  if (avoidAllergens.length === cart.avoidAllergens.length) return;
+  await tx.update(carts).set({ avoidAllergens }).where(eq(carts.id, cart.cartId));
 }
 
 function assertQuantity(quantity: number) {

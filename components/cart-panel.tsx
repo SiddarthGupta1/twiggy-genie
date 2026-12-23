@@ -15,13 +15,19 @@ export function CartPanel() {
     <section aria-label="Cart" className="card p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-bold">Your cart</h2>
-        {cart.items.length > 0 && (
+        {(cart.items.length > 0 || cart.avoidAllergens.length > 0) && (
           <button type="button" className="link text-sm" disabled={busy} onClick={clear}>
             Clear
           </button>
         )}
       </div>
       {cart.restaurant && <p className="text-muted text-sm">From {cart.restaurant.name}</p>}
+      {cart.avoidAllergens.length > 0 && (
+        <p className="text-muted text-sm">
+          Also avoiding {cart.avoidAllergens.map(allergenLabel).join(", ").toLowerCase()} until you
+          order or clear the cart.
+        </p>
+      )}
 
       {problem && (
         <div role="alert" className="bg-chilli-soft text-chilli mt-3 rounded-lg p-3 text-sm">
@@ -88,12 +94,6 @@ export function CartPanel() {
           {cart.overBudget && cart.budget !== null && (
             <p className="text-chilli mt-2 text-sm">
               {rupees(cart.total - cart.budget)} over your {rupees(cart.budget)} budget.
-            </p>
-          )}
-          {cart.avoidAllergens.length > 0 && (
-            <p className="text-muted mt-2 text-sm">
-              Also avoiding {cart.avoidAllergens.map(allergenLabel).join(", ").toLowerCase()} in
-              this order.
             </p>
           )}
           {cart.problem && (

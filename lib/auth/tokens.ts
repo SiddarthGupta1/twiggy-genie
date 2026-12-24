@@ -51,6 +51,11 @@ export async function revokeToken(db: Db, userId: string, id: string) {
     .where(and(eq(apiTokens.id, id), eq(apiTokens.userId, userId)));
 }
 
+/** For a token that was only needed for one job. */
+export async function deleteToken(db: Db, token: string) {
+  await db.delete(apiTokens).where(eq(apiTokens.tokenHash, hashToken(token)));
+}
+
 /** The user behind a bearer token, or null if it is unknown, expired or revoked. */
 export async function resolveToken(db: Db, token: string): Promise<AuthedUser | null> {
   if (!token.startsWith(PREFIX)) return null;

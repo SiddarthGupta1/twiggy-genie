@@ -59,6 +59,7 @@ export function withUser<P = Record<never, never>>(
       const db = getDb();
       const user = await authenticate(db, request);
       if (!user) return errorResponse(401, "UNAUTHENTICATED", "Log in to continue.");
-      return Response.json(await handler({ db, user, request, params: await route.params }));
+      const result = await handler({ db, user, request, params: await route.params });
+      return result instanceof Response ? result : Response.json(result);
     });
 }

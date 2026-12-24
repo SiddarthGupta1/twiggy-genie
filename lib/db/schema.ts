@@ -81,6 +81,20 @@ export const apiTokens = pgTable(
   (t) => [index("api_tokens_user_idx").on(t.userId)],
 );
 
+/** Tastes the user told Genie, such as "prefers mild food". Allergies belong in the profile. */
+export const preferences = pgTable(
+  "preferences",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    note: text("note").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("preferences_user_idx").on(t.userId)],
+);
+
 export const restaurants = pgTable(
   "restaurants",
   {

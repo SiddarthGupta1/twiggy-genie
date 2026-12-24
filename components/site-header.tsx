@@ -11,6 +11,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
   const links = [
+    { href: "/genie", label: "Genie" },
     { href: "/restaurants", label: "Restaurants" },
     { href: "/orders", label: "Orders" },
     { href: "/connect", label: "Connect" },

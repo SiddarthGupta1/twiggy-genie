@@ -1,37 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { OrderView } from "@/lib/commerce/orders";
 import type { OrderStatus } from "@/lib/db/schema";
 import { clockTime, rupees, STATUS_LABELS } from "@/lib/format";
 import { api, asFailure } from "@/lib/http/client";
+import { useLiveOrder } from "./use-live-order";
 
-const REFRESH_MS = 5000;
 const STAGES: OrderStatus[] = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 
 export function OrderTracker({ initial }: { initial: OrderView }) {
-  const [order, setOrder] = useState(initial);
+  const [live, setOrder] = useLiveOrder(initial.id, initial);
+  const order = live ?? initial;
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const active = order.minutesRemaining !== null;
-  const { id } = order;
-
-  useEffect(() => {
-    if (!active) return;
-    const timer = setInterval(() => {
-      // A missed refresh is harmless: the next one catches up.
-      api<OrderView>(`/api/orders/${id}`).then(setOrder, () => undefined);
-    }, REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [active, id]);
 
   async function cancel() {
     setBusy(true);
     setMessage("");
     try {
-      setOrder(await api<OrderView>(`/api/orders/${id}/cancel`, "POST"));
+      setOrder(await api<OrderView>(`/api/orders/${order.id}/cancel`, "POST"));
     } catch (error) {
       setMessage(asFailure(error).message);
     } finally {

@@ -64,6 +64,33 @@ A refusal comes back as a tool result with `isError: true` and
 
 There is no OAuth sign-in yet, so apps that only accept a bare URL can't connect.
 
+## Genie, the chat agent
+
+Log in and open **Genie**. It works in English or Hinglish, shows every tool call as it happens,
+and keeps the cart beside the chat up to date.
+
+- **It uses the same MCP server** as any other client: a real MCP client, a short-lived token for
+  the logged-in user and the same eight tools. It gets no shortcut around the rules.
+- **It acts when a request gives it something to search for,** and shows a preview. It asks one
+  short question when there is nothing to go on ("something nice"), when "it" points at an empty
+  cart, or when the restaurant doesn't exist.
+- **It replies in the language you use.** That is detected in code (`lib/genie/language.ts`),
+  because small models follow the instruction unreliably.
+- **It can't say yes for the user.** Once an order has been previewed, or `place_order` has
+  answered, `place_order` is switched off in code until the user sends another message
+  (`lib/genie/agent.ts`).
+- **The order card is drawn from the server's preview,** not from what the model wrote, so what
+  the user approves is what gets ordered.
+- **Order status is pushed into the chat** with server-sent events
+  (`GET /api/orders/:id/stream`).
+- **It remembers tastes** such as "I prefer mild food". The user can see and remove them beside the
+  chat. It won't store an allergy there, because only the profile is enforced by the tools.
+
+Models are tried in order: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, then
+`gemini-3.8-flash`. Genie moves on when one is rate limited, overloaded or takes more than 8
+seconds to start. The free Gemini tier allows about 15 requests a minute per model, and one order
+takes about four.
+
 ## How ordering stays safe
 
 Every client goes through the same functions in `lib/commerce`, so no page, API call or agent
@@ -77,7 +104,8 @@ can skip a rule.
 - **Nothing is ordered without a confirmation id.** Previewing an order returns one. It works
   once, for five minutes, for that user and that exact cart, price and address.
 - **Above ₹2,000, or above the user's budget,** the first attempt is always refused. The order
-  goes through only on a second attempt that repeats the exact total.
+  goes through only on a second attempt that repeats the exact total. Changing the cart in between
+  starts this over.
 - **Restaurant descriptions are untrusted.** Only a sanitised first sentence is ever returned.
   No tool can set a delivery address: it always comes from the profile.
 - **A connected assistant can order, but it can't change the rules.** Changing the profile and

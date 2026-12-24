@@ -195,6 +195,14 @@ describe("ordering", () => {
     expect(await call(token, "view_cart")).toEqual(cart);
   });
 
+  it("says what to do when a search finds nothing", async () => {
+    const token = await tokenFor({ allergens: ["soy"] });
+    const search = (args: object) => call(token, "search_restaurants", args);
+    expect((await search({ query: "manchurian" })).next_step).toContain("Search again");
+    expect((await search({ query: "Spice House 7" })).next_step).toContain("did_you_mean");
+    expect((await search({ query: "dosa" })).next_step).toBeUndefined();
+  });
+
   it("accepts camelCase arguments and nulls for optional ones", async () => {
     const token = await tokenFor();
     const args = { dishId: DOSA, quantity: null, avoidAllergens: null };

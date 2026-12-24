@@ -1,7 +1,7 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { AuthedUser } from "@/lib/auth/tokens";
 import type { Db } from "@/lib/db/client";
-import { cartItems, carts, dishes, restaurants } from "@/lib/db/schema";
+import { cartItems, carts, dishes, orderPreviews, restaurants } from "@/lib/db/schema";
 import { budgetFlags } from "@/lib/guardrails/budget";
 import {
   dishBlock,
@@ -164,6 +164,7 @@ export async function addToCart(db: Db, user: AuthedUser, input: AddInput): Prom
     assertQuantity(quantity);
 
     await saveAvoid(tx, current, avoidAllergens);
+    if (quantity !== existing?.quantity) await askAfresh(tx, user.userId);
     if (input.replaceCart) {
       await tx.delete(cartItems).where(eq(cartItems.cartId, current.cartId));
     }
@@ -191,9 +192,11 @@ export async function updateCartItem(
   const newAvoid = parseAvoid(input.avoidAllergens ?? []);
   return db.transaction(async (tx) => {
     const current = await loadCartForUpdate(tx, user.userId);
-    if (!current.lines.some((line) => line.dish.id === dishId)) {
+    const existing = current.lines.find((line) => line.dish.id === dishId);
+    if (!existing) {
       throw new CommerceError("NOT_FOUND", `Dish ${dishId} is not in the cart.`);
     }
+    if (quantity !== existing.quantity) await askAfresh(tx, user.userId);
     const lines = current.lines
       .map((line) => (line.dish.id === dishId ? { ...line, quantity } : line))
       .filter((line) => line.quantity > 0);
@@ -211,13 +214,24 @@ export async function updateCartItem(
 
 export async function clearCart(db: Db, user: AuthedUser): Promise<CartView> {
   // The items go with the cart, and so do any allergens mentioned for it.
-  await db.delete(carts).where(eq(carts.userId, user.userId));
+  await Promise.all([
+    db.delete(carts).where(eq(carts.userId, user.userId)),
+    askAfresh(db, user.userId),
+  ]);
   return toView(user, EMPTY_CART);
 }
 
 /** Removes everything, including any allergens mentioned for this cart. */
 export async function emptyCart(tx: Db, cartId: string) {
   await tx.delete(carts).where(eq(carts.id, cartId));
+}
+
+/** A changed cart is a new question: a second yes asked for earlier no longer counts. */
+async function askAfresh(tx: Db, userId: string) {
+  await tx
+    .update(orderPreviews)
+    .set({ ackRequestedAt: null })
+    .where(and(eq(orderPreviews.userId, userId), isNull(orderPreviews.usedAt)));
 }
 
 function mergeAvoid(current: readonly string[], added: readonly string[]): string[] {

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import type { AuthedUser } from "@/lib/auth/tokens";
-import { addToCart, updateCartItem, viewCart } from "@/lib/commerce/cart";
+import { addToCart, clearCart, updateCartItem, viewCart } from "@/lib/commerce/cart";
 import {
   cancelOrder,
   listOrders,
@@ -92,6 +92,17 @@ describe("placeOrder", () => {
     });
   });
 
+  it("refuses an older preview once an order is placed, even for the same dishes", async () => {
+    const user = await shopperWithCart();
+    const older = await previewOrder(ctx.db, user, T0);
+    await placeOrder(ctx.db, user, await previewOrder(ctx.db, user, T0), T0);
+    await addToCart(ctx.db, user, { dishId: DOSA });
+    await expect(placeOrder(ctx.db, user, older, T0)).rejects.toMatchObject({
+      code: "CONFIRMATION_USED",
+    });
+    expect(await orderCount(user)).toBe(1);
+  });
+
   it("refuses if the cart changed after the preview", async () => {
     const user = await shopperWithCart();
     const preview = await previewOrder(ctx.db, user, T0);
@@ -165,6 +176,51 @@ describe("asking again", () => {
     await expect(place(total - 1)).rejects.toMatchObject({ code: "ACKNOWLEDGEMENT_REQUIRED" });
     expect(await orderCount(user)).toBe(0);
     expect((await place(total)).total).toBe(total);
+  });
+
+  it("doesn't start over when the same order is previewed again", async () => {
+    const user = await shopperWithCart(6);
+    const first = await previewOrder(ctx.db, user, T0);
+    await expect(placeOrder(ctx.db, user, first, T0)).rejects.toThrow();
+    const { confirmationId } = await previewOrder(ctx.db, user, T0);
+    const order = { confirmationId, acknowledgeTotal: 2058 };
+    expect((await placeOrder(ctx.db, user, order, T0)).total).toBe(2058);
+  });
+
+  it.each([
+    ["cleared", (user: AuthedUser) => clearCart(ctx.db, user)],
+    ["emptied", (user: AuthedUser) => updateCartItem(ctx.db, user, { dishId: DOSA, quantity: 0 })],
+  ])("starts over if the cart was %s and filled again", async (_name, empty) => {
+    const user = await shopperWithCart(6);
+    const placeNow = async () => {
+      const { confirmationId } = await previewOrder(ctx.db, user, T0);
+      return placeOrder(ctx.db, user, { confirmationId, acknowledgeTotal: 2058 }, T0);
+    };
+    const refused = { code: "ACKNOWLEDGEMENT_REQUIRED" };
+    await expect(placeNow()).rejects.toMatchObject(refused);
+    await empty(user);
+    await addToCart(ctx.db, user, { dishId: DOSA, quantity: 6 });
+    await expect(placeNow()).rejects.toMatchObject(refused);
+
+    // Setting the same number again changes nothing, so it doesn't start over.
+    await addToCart(ctx.db, user, { dishId: DOSA, quantity: 6, mode: "set" });
+    expect((await placeNow()).total).toBe(2058);
+  });
+
+  it("starts over for a different cart, and for the next order of the same dishes", async () => {
+    const user = await shopperWithCart(6);
+    const placeNow = async (total: number) => {
+      const { confirmationId } = await previewOrder(ctx.db, user, T0);
+      return placeOrder(ctx.db, user, { confirmationId, acknowledgeTotal: total }, T0);
+    };
+    const refused = { code: "ACKNOWLEDGEMENT_REQUIRED" };
+    await expect(placeNow(2058)).rejects.toMatchObject(refused);
+    await addToCart(ctx.db, user, { dishId: DOSA });
+    await expect(placeNow(2401)).rejects.toMatchObject(refused);
+    expect((await placeNow(2401)).total).toBe(2401);
+
+    await addToCart(ctx.db, user, { dishId: DOSA, quantity: 7 });
+    await expect(placeNow(2401)).rejects.toMatchObject(refused);
   });
 
   it("isn't needed at exactly the budget", async () => {

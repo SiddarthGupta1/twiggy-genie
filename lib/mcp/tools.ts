@@ -114,8 +114,8 @@ export function registerTools(server: McpServer) {
     }),
     output: searchOutput,
     readOnly: true,
-    run: ({ db, user, args }) =>
-      searchRestaurants(db, user, {
+    run: async ({ db, user, args }) => {
+      const found = await searchRestaurants(db, user, {
         query: args.query,
         cuisine: args.cuisine,
         vegOnly: args.veg_only,
@@ -126,7 +126,14 @@ export function registerTools(server: McpServer) {
         maxSpice: args.max_spice,
         avoidAllergens: args.avoid_allergens,
         limit: args.limit,
-      }),
+      });
+      if (found.results.length > 0) return found;
+      const nextStep =
+        found.didYouMean.length > 0
+          ? "Ask the user whether they meant one of did_you_mean."
+          : "Search again without the dish name, keeping the user's limits, before you offer an alternative. Offer only a dish that a search returned.";
+      return { ...found, nextStep };
+    },
   });
 
   addTool(server, "get_menu", {

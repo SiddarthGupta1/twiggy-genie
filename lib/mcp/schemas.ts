@@ -47,6 +47,7 @@ export const searchOutput = z.object({
   did_you_mean: z
     .array(restaurantRef.extend({ cuisine: z.string(), is_open: z.boolean() }))
     .describe("Restaurants with a similar name. Ask the user before using one."),
+  next_step: z.string().optional().describe("What to do when nothing was found"),
 });
 
 export const menuOutput = z.object({

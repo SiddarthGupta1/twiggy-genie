@@ -146,7 +146,8 @@ export async function searchRestaurants(db: Db, user: AuthedUser, input: SearchF
   const didYouMean =
     results.length === 0 && reasons.length === 0 ? similarNames(query, cityRestaurants) : [];
 
-  let message = `${results.length} restaurants in ${user.city} match.`;
+  const [noun, verb] = results.length === 1 ? ["restaurant", "matches"] : ["restaurants", "match"];
+  let message = `${results.length} ${noun} in ${user.city} ${verb}.`;
   if (results.length === 0 && reasons.length === 0) {
     message = `Nothing in ${user.city} matches "${wanted}".`;
   } else if (results.length === 0) {

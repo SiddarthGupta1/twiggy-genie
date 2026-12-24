@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { AuthedUser } from "@/lib/auth/tokens";
 import type { Db } from "@/lib/db/client";
@@ -61,6 +61,23 @@ export async function previewOrder(db: Db, user: AuthedUser, now = new Date()) {
     const confirmationId = "cnf_" + randomBytes(24).toString("base64url");
     const expiresAt = new Date(now.getTime() + CONFIRMATION_TTL_MS);
 
+    // If the user was already asked again about this exact order, previewing it once more
+    // mustn't restart the asking. Otherwise an agent that always previews could never order.
+    // Any change to the cart clears this (askAfresh in cart.ts).
+    const [asked] = await tx
+      .select({ at: orderPreviews.ackRequestedAt })
+      .from(orderPreviews)
+      .where(
+        and(
+          eq(orderPreviews.userId, user.userId),
+          eq(orderPreviews.cartHash, checkout.cartHash),
+          isNotNull(orderPreviews.ackRequestedAt),
+          isNull(orderPreviews.usedAt),
+          gt(orderPreviews.expiresAt, now),
+        ),
+      )
+      .limit(1);
+
     await tx.insert(orderPreviews).values({
       id: confirmationId,
       userId: user.userId,
@@ -70,6 +87,7 @@ export async function previewOrder(db: Db, user: AuthedUser, now = new Date()) {
       total: checkout.total,
       etaMinutes: checkout.etaMinutes,
       ...flags,
+      ackRequestedAt: asked?.at,
       expiresAt,
     });
     return {
@@ -165,7 +183,11 @@ export async function placeOrder(
       })
       .returning();
     await tx.insert(orderEvents).values({ orderId: order.id, status: "PLACED", at: now });
-    await tx.update(orderPreviews).set({ usedAt: now }).where(eq(orderPreviews.id, preview.id));
+    // Earlier previews go too, or one could approve an identical order later.
+    await tx
+      .update(orderPreviews)
+      .set({ usedAt: now })
+      .where(and(eq(orderPreviews.userId, user.userId), isNull(orderPreviews.usedAt)));
     await emptyCart(tx, loaded.cartId);
     return { order: toView(order, checkout.restaurant.name, now) };
   });

@@ -47,6 +47,9 @@ export const searchOutput = z.object({
   did_you_mean: z
     .array(restaurantRef.extend({ cuisine: z.string(), is_open: z.boolean() }))
     .describe("Restaurants with a similar name. Ask the user before using one."),
+  alternatives: z
+    .array(dish.extend({ eta_minutes: minutes, restaurant: restaurantRef }))
+    .describe("When nothing matched: the closest dishes this user can have, within their limits"),
   next_step: z.string().optional().describe("What to do when nothing was found"),
 });
 

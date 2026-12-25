@@ -131,7 +131,9 @@ export function registerTools(server: McpServer) {
       const nextStep =
         found.didYouMean.length > 0
           ? "Ask the user whether they meant one of did_you_mean."
-          : "Search again without the dish name, keeping the user's limits, before you offer an alternative. Offer only a dish that a search returned.";
+          : found.alternatives.length > 0
+            ? "Say why it isn't possible and offer one dish from alternatives by name, restaurant and price. Don't search again, and don't add it until the user agrees."
+            : "Say which limit rules everything out, and ask whether to relax it.";
       return { ...found, nextStep };
     },
   });

@@ -198,7 +198,10 @@ describe("ordering", () => {
   it("says what to do when a search finds nothing", async () => {
     const token = await tokenFor({ allergens: ["soy"] });
     const search = (args: object) => call(token, "search_restaurants", args);
-    expect((await search({ query: "manchurian" })).next_step).toContain("Search again");
+    const none = await search({ query: "manchurian" });
+    expect(none.next_step).toContain("alternatives");
+    expect(none.alternatives).toHaveLength(3);
+    expect((await search({ max_price: 1 })).next_step).toContain("relax");
     expect((await search({ query: "Spice House 7" })).next_step).toContain("did_you_mean");
     expect((await search({ query: "dosa" })).next_step).toBeUndefined();
   });

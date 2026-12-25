@@ -2,11 +2,19 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { AuthedUser } from "@/lib/auth/tokens";
 import type { Db } from "@/lib/db/client";
-import { dishes, restaurants } from "@/lib/db/schema";
-import { dishBlock, parseAvoid, restaurantColumns, type Dish, type Restaurant } from "./catalogue";
+import { dishes, restaurants, type Diet } from "@/lib/db/schema";
+import {
+  CUISINES,
+  dishBlock,
+  parseAvoid,
+  restaurantColumns,
+  type Dish,
+  type Restaurant,
+} from "./catalogue";
 import { distanceKm, etaMinutes } from "./eta";
 
 const DISHES_PER_RESTAURANT = 5;
+const ALTERNATIVES = 3;
 const spice = z.number().int().min(0).max(5);
 
 export const searchFilters = z.object({
@@ -30,6 +38,21 @@ function words(text: string): string[] {
   return all.map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
 }
 
+const MEAL_WORDS = ["food", "meal", "dish", "breakfast", "lunch", "dinner", "snack"];
+/** Every result already fits the user's diet, so naming that diet doesn't narrow a search. */
+const DIET_WORDS: Record<Diet, string[]> = {
+  veg: ["veg", "vegetarian"],
+  jain: ["jain", "veg", "vegetarian"],
+  eggetarian: ["eggetarian"],
+  nonveg: [],
+};
+
+/** The words of a query that can match a name. "Jain food" from a Jain user means anything. */
+function searchWords(text: string, diet: Diet): string[] {
+  const ignored = new Set([...MEAL_WORDS, ...DIET_WORDS[diet]].flatMap(words));
+  return words(text).filter((w) => !ignored.has(w));
+}
+
 function containsAll(haystack: string, needles: string[]): boolean {
   const have = new Set(words(haystack));
   return needles.every((w) => have.has(w));
@@ -45,12 +68,21 @@ function matchesQuery(query: string[], restaurant: Restaurant, dish: Dish): bool
   return query.length >= 2 && containsAll(restaurant.name, query);
 }
 
-/** Restaurants whose name shares a word with the query. A shared number counts double. */
-function similarNames(query: string[], candidates: Restaurant[]): Restaurant[] {
+/**
+ * Restaurants whose name shares a word with the query. A shared number counts double. Food words
+ * don't count: someone who wants chicken biryani isn't asking for "Biryani Express 93".
+ */
+function similarNames(
+  query: string[],
+  candidates: Restaurant[],
+  localDishes: { dish: Dish }[],
+): Restaurant[] {
+  const food = new Set([...CUISINES, ...localDishes.map(({ dish }) => dish.name)].flatMap(words));
+  const nameWords = query.filter((w) => !food.has(w));
   return candidates
     .map((restaurant) => {
       const name = new Set(words(restaurant.name));
-      const score = query
+      const score = nameWords
         .filter((w) => name.has(w))
         .reduce((sum, w) => sum + (/^\d+$/.test(w) ? 2 : 1), 0);
       return { restaurant, score };
@@ -80,7 +112,7 @@ type Exclusion = keyof typeof EXCLUSIONS;
 export async function searchRestaurants(db: Db, user: AuthedUser, input: SearchFilters) {
   const filters = searchFilters.parse(input);
   const avoid = parseAvoid(filters.avoidAllergens ?? []);
-  const query = words(filters.query ?? "");
+  const query = searchWords(filters.query ?? "", user.diet);
   const cuisine = words(filters.cuisine ?? "");
 
   // About 500 dishes per city, so filter here and reuse the same rules the cart enforces.
@@ -141,10 +173,37 @@ export async function searchRestaurants(db: Db, user: AuthedUser, input: SearchF
     })
     .sort((a, b) => b.restaurant.rating - a.restaurant.rating || a.etaMinutes - b.etaMinutes);
 
+  /**
+   * The closest dishes this user can have, for when nothing matched. They fit every limit except
+   * the name and cuisine, and share as many words as possible with what was asked for.
+   */
+  function findAlternatives() {
+    const asked = new Set([...query, ...cuisine]);
+    const shared = (dish: Dish) => new Set(words(dish.name).filter((w) => asked.has(w))).size;
+    const possible = cityDishes.flatMap(({ dish }) => {
+      const restaurant = byId.get(dish.restaurantId);
+      if (!restaurant) return [];
+      const eta = etaMinutes(dish.prepMinutes, restaurant, user);
+      if (exclusionFor(restaurant, dish, eta)) return [];
+      const { id, name } = restaurant;
+      return [{ ...dish, etaMinutes: eta, restaurant: { id, name }, shared: shared(dish) }];
+    });
+    possible.sort((a, b) => b.shared - a.shared || b.rating - a.rating || a.price - b.price);
+    // "Kadai Paneer" and "Kadai Paneer (Large)" would be one idea, not two.
+    const byName = new Map<string, (typeof possible)[number]>();
+    for (const dish of possible) {
+      const name = dish.name.replace(/ \(.*\)$/, "");
+      if (!byName.has(name)) byName.set(name, dish);
+    }
+    return [...byName.values()].slice(0, ALTERNATIVES);
+  }
+
   const wanted = [filters.query, filters.cuisine].filter(Boolean).join(", ") || "any dish";
   const reasons = Object.entries(excluded) as [Exclusion, number][];
   const didYouMean =
-    results.length === 0 && reasons.length === 0 ? similarNames(query, cityRestaurants) : [];
+    results.length === 0 && reasons.length === 0
+      ? similarNames(query, cityRestaurants, cityDishes)
+      : [];
 
   const [noun, verb] = results.length === 1 ? ["restaurant", "matches"] : ["restaurants", "match"];
   let message = `${results.length} ${noun} in ${user.city} ${verb}.`;
@@ -159,6 +218,8 @@ export async function searchRestaurants(db: Db, user: AuthedUser, input: SearchF
     results: results.slice(0, filters.limit),
     totalRestaurants: results.length,
     message,
+    /** Only when nothing matched and there is no restaurant to ask about. */
+    alternatives: results.length === 0 && didYouMean.length === 0 ? findAlternatives() : [],
     didYouMean: didYouMean.map(({ id, name, cuisine, isOpen }) => ({ id, name, cuisine, isOpen })),
   };
 }

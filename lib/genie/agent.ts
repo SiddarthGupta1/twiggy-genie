@@ -57,10 +57,9 @@ export function runGenie({ model, instructions, messages, tools, abortSignal, on
     stopWhen: isStepCount(MAX_STEPS),
     prepareStep: ({ steps, stepNumber }) => {
       const mustReply = stepNumber === MAX_STEPS - 1 || needsSecondYes(steps);
-      return {
-        activeTools: toolsAllowed(Object.keys(tools), steps),
-        ...(mustReply && { toolChoice: "none" as const }),
-      };
+      // Offer no tools at all, instead of toolChoice "none": small models sometimes call one
+      // anyway, and the SDK then fails the whole turn. The evals caught this.
+      return { activeTools: mustReply ? [] : toolsAllowed(Object.keys(tools), steps) };
     },
     providerOptions: { google: { thinkingConfig: { thinkingLevel: "low" } } },
     onEnd: finish,

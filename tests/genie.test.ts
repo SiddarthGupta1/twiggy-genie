@@ -162,7 +162,7 @@ describe("a Genie turn", () => {
     await ask(model, [userSays("yes")]);
     expect(await ordersOf(user)).toEqual([]);
     // It has to stop and ask, not preview again.
-    expect(model.doStreamCalls[1].toolChoice).toEqual({ type: "none" });
+    expect(toolsOffered(model)[1]).toEqual([]);
 
     await ask(scripted([place], ["Done."]), [userSays("yes, 2058 is fine")]);
     expect(await ordersOf(user)).toHaveLength(1);
@@ -172,7 +172,7 @@ describe("a Genie turn", () => {
     const model = scripted([{ tool: "view_cart" }]);
     await ask(model);
     expect(model.doStreamCalls).toHaveLength(MAX_STEPS);
-    expect(model.doStreamCalls.at(-1)?.toolChoice).toEqual({ type: "none" });
+    expect(toolsOffered(model).at(-1)).toEqual([]);
   });
 
   it("leaves no token behind", async () => {
@@ -260,6 +260,22 @@ describe("the model chain", () => {
         }),
     });
     expect(await reply(withBackups([slow, scripted(["Hi."])], 20))).toBe("Hi.");
+  });
+
+  it("moves on when a model reports an overload inside its answer", async () => {
+    // The shape the Google provider really sends: a plain object, not an Error.
+    const error = { message: "high demand", type: "UNAVAILABLE", code: 503, statusCode: 503 };
+    const overloaded = new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: simulateReadableStream<Chunk>({
+          chunks: [
+            { type: "stream-start", warnings: [] },
+            { type: "error", error },
+          ],
+        }),
+      }),
+    });
+    expect(await reply(withBackups([overloaded, scripted(["Hi."])]))).toBe("Hi.");
   });
 
   it("doesn't retry a bad request on every model", async () => {

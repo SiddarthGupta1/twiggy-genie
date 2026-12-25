@@ -16,7 +16,14 @@ export function mealAt(hour: number): "breakfast" | "lunch" | "an evening snack"
   return "dinner";
 }
 
-function describeCart(cart: CartView): string {
+/** The parts of a cart Genie needs. The evals build one from the MCP server's reply. */
+type Cart = {
+  items: Pick<CartView["items"][number], "dishId" | "name" | "quantity" | "unitPrice">[];
+  restaurant: { name: string } | null;
+  total: number;
+};
+
+function describeCart(cart: Cart): string {
   if (cart.items.length === 0) return "empty";
   const items = cart.items.map(
     (i) => `${i.quantity} × ${i.name} (${i.dishId}, ₹${i.unitPrice} each)`,
@@ -34,7 +41,7 @@ const LANGUAGE_RULES: Record<Language, string> = {
 type Context = {
   user: Pick<AuthedUser, "diet" | "allergens" | "city" | "defaultBudget">;
   /** The cart as this turn starts. The user can also change it on the website. */
-  cart: CartView;
+  cart: Cart;
   /** What the user asked Genie to remember. */
   preferences: string[];
   language: Language;
@@ -77,7 +84,7 @@ Ask one short question, and call no tool that changes the cart, when:
 - "For two" means two portions.
 - Always call add_to_cart with mode "set" and the exact number of portions the user should end up with. "Make it two" means exactly 2 of the dish you last discussed.
 - To swap a dish, add the new one, then set the old one's quantity to 0.
-- If the user can't have what they asked for, search again for something close that they can have. Then say why in one sentence and offer that one dish by name and price. Don't add it until they agree.
+- If the user can't have what they asked for, say why in one sentence and offer one dish by name, restaurant and price, from the alternatives the search returned. Always name a dish, not just a cuisine. Don't add it until they agree.
 - If nothing fits every limit, say which limit is the problem. Never go over a limit the user gave without asking.
 - After any change to the cart, call preview_order again before asking for a yes.
 

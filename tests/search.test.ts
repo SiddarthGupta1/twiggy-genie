@@ -87,6 +87,58 @@ describe("searchRestaurants", () => {
     expect(didYouMean[0].name).toBe("Dosa Junction 7");
   });
 
+  it("offers the closest dishes the user can have when nothing matches", async () => {
+    const user = await makeUser(ctx.db, { diet: "veg", city: "Pune", allergens: ["gluten"] });
+    const { results, alternatives } = await searchRestaurants(ctx.db, user, {
+      query: "paneer biryani",
+      maxPrice: 300,
+    });
+    expect(results).toEqual([]);
+    expect(alternatives).toHaveLength(3);
+    expect(alternatives[0].name).toMatch(/Paneer/);
+    expect(new Set(alternatives.map((d) => d.name.replace(/ \(.*/, ""))).size).toBe(3);
+    for (const dish of alternatives) {
+      expect(dish.vegType).toBe("veg");
+      expect(dish.allergens).not.toContain("gluten");
+      expect(dish.price).toBeLessThanOrEqual(300);
+      expect(ctx.restaurantById.get(dish.restaurant.id)).toMatchObject({
+        city: "Pune",
+        isOpen: true,
+      });
+    }
+  });
+
+  it("offers no alternatives when something matched or a restaurant name was close", async () => {
+    const user = await makeUser(ctx.db, { diet: "nonveg", city: "Bengaluru" });
+    for (const query of ["dosa", "Spice House 7"]) {
+      expect((await searchRestaurants(ctx.db, user, { query })).alternatives).toEqual([]);
+    }
+  });
+
+  it("ignores meal words and the user's own diet, but not someone else's", async () => {
+    const count = async (diet: string, query?: string) => {
+      const user = await makeUser(ctx.db, { diet, city: "Delhi" });
+      return (await searchRestaurants(ctx.db, user, { query })).totalRestaurants;
+    };
+    const everything = await count("jain");
+    expect(everything).toBeGreaterThan(0);
+    for (const query of ["Jain", "jain food", "veg lunch"]) {
+      expect(await count("jain", query), query).toBe(everything);
+    }
+    // Nothing is labelled Jain, so a non-Jain user mustn't be told that these dishes are.
+    expect(await count("nonveg", "jain")).toBe(0);
+    expect(await count("nonveg", "street food")).toBeGreaterThan(0);
+  });
+
+  it("doesn't mistake a dish for a restaurant name", async () => {
+    // Delhi sells no biryani, and Biryani Express 93 there sells street food.
+    const user = await makeUser(ctx.db, { diet: "nonveg", city: "Delhi" });
+    const { results, didYouMean } = await searchRestaurants(ctx.db, user, {
+      query: "chicken biryani",
+    });
+    expect([results, didYouMean]).toEqual([[], []]);
+  });
+
   it("matches food by cuisine, not by a misleading restaurant name", async () => {
     const user = await makeUser(ctx.db, { diet: "nonveg", city: "Chennai" });
     const biryani = await searchRestaurants(ctx.db, user, { query: "biryanis", ...EVERYTHING });

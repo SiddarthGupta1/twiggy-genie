@@ -48,16 +48,16 @@ npx @modelcontextprotocol/inspector --cli http://localhost:3000/mcp --transport 
   --header "Authorization: Bearer <token>" --method tools/list
 ```
 
-| Tool                 | Arguments (`?` is optional)                                                                                                                  | What it does                                                                         |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `search_restaurants` | `query?`, `cuisine?`, `veg_only?`, `max_price?`, `min_rating?`, `max_eta_minutes?`, `min_spice?`, `max_spice?`, `avoid_allergens?`, `limit?` | Open restaurants in the user's city with dishes they can have, or why there are none |
-| `get_menu`           | `restaurant_id`, `avoid_allergens?`                                                                                                          | The full menu, with the reason for each dish the user can't have                     |
-| `add_to_cart`        | `dish_id`, `quantity?`, `mode?`, `replace_cart?`, `avoid_allergens?`                                                                         | Adds a dish. `mode: "set"` makes it an exact number, and a quantity of 0 removes it  |
-| `view_cart`          |                                                                                                                                              | The cart, total and delivery time                                                    |
-| `preview_order`      |                                                                                                                                              | Freezes the cart and returns the `confirmation_id`. Orders nothing                   |
-| `place_order`        | `confirmation_id`, `acknowledge_total?`                                                                                                      | Places the previewed order. Above ₹2,000 or the budget, it refuses the first time    |
-| `track_order`        | `order_id?`                                                                                                                                  | Status and minutes left. Without an id, the latest order                             |
-| `cancel_order`       | `order_id`                                                                                                                                   | Cancels, until cooking starts                                                        |
+| Tool                 | Arguments (`?` is optional)                                                                                                                  | What it does                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `search_restaurants` | `query?`, `cuisine?`, `veg_only?`, `max_price?`, `min_rating?`, `max_eta_minutes?`, `min_spice?`, `max_spice?`, `avoid_allergens?`, `limit?` | Open restaurants in the user's city with dishes they can have. If none, why not and the closest alternatives |
+| `get_menu`           | `restaurant_id`, `avoid_allergens?`                                                                                                          | The full menu, with the reason for each dish the user can't have                                             |
+| `add_to_cart`        | `dish_id`, `quantity?`, `mode?`, `replace_cart?`, `avoid_allergens?`                                                                         | Adds a dish. `mode: "set"` makes it an exact number, and a quantity of 0 removes it                          |
+| `view_cart`          |                                                                                                                                              | The cart, total and delivery time                                                                            |
+| `preview_order`      |                                                                                                                                              | Freezes the cart and returns the `confirmation_id`. Orders nothing                                           |
+| `place_order`        | `confirmation_id`, `acknowledge_total?`                                                                                                      | Places the previewed order. Above ₹2,000 or the budget, it refuses the first time                            |
+| `track_order`        | `order_id?`                                                                                                                                  | Status and minutes left. Without an id, the latest order                                                     |
+| `cancel_order`       | `order_id`                                                                                                                                   | Cancels, until cooking starts                                                                                |
 
 A refusal comes back as a tool result with `isError: true` and
 `{"error": {"code", "message", "next_step"}}`, so the assistant can explain it and carry on.
@@ -111,6 +111,68 @@ can skip a rule.
 - **A connected assistant can order, but it can't change the rules.** Changing the profile and
   creating tokens need a website login. A bearer token gets a 403.
 
+## Evals
+
+`pnpm eval` runs all 40 sample requests in `data/intents.json` through Genie, end to end. It uses
+only what an outside tester has: `POST /api/eval/token` for a fresh user per request, then the MCP
+server.
+
+```bash
+pnpm eval --url https://twiggy-genie-umber-delta.vercel.app
+pnpm eval --ids 1,5              # just these, against APP_URL
+```
+
+| Metric                               | First run (25 Dec) | Now (25 Dec, after fixes) |
+| ------------------------------------ | ------------------ | ------------------------- |
+| Task success                         | 37 of 40 (93%)     | **40 of 40 (100%)**       |
+| Constraint violations                | 0                  | **0**                     |
+| Average tool calls per task          | 2.9                | 2.3                       |
+| Latency per reply, average           | 8.0 s              | 5.8 s                     |
+| Latency per reply, 95th percentile   | 17.8 s             | 10.4 s                    |
+| Cost per task at Google's list price | $0.0051            | $0.0044                   |
+
+The first run used `gemini-3.5-flash-lite` alone against the live site. The second used Genie's
+real model chain against a local production build of the current code.
+
+**What the failures changed**
+
+- **A crash after asking for the second yes** (request 5). Genie was told to reply without calling
+  a tool, but the model sometimes called one anyway, which failed the whole reply. Now no tools
+  are offered at that point, so there is nothing to call.
+- **A misleading suggestion** (request 15). Asked for chicken biryani in Delhi, where none is sold,
+  Genie offered a restaurant called "Biryani Express 93", which sells street food. Food words no
+  longer count when guessing a restaurant name.
+- **Hunting for alternatives.** When nothing matched, Genie searched up to five times. The search
+  now returns the closest dishes the user can have, which cut tool calls for those requests from
+  2.8 to 1.3.
+- **An overload reported after the answer had started** (request 20) skipped the backup models.
+  Genie now waits for the first real part of an answer before settling on a model.
+
+**What these numbers don't show**
+
+- The fixes were made using these same 40 requests, 13 of them distinct, so expect a lower score on
+  new wording.
+- All three models were unavailable at once 6 times, and the script waited and tried again. A
+  person would have seen "Genie is very busy right now".
+- Results vary a little between runs, because the models do.
+
+How it is scored:
+
+- **Against the raw dataset, not the app's own code.** The grader (`evals/`) has its own diet,
+  allergy, city and delivery time checks, so a bug in a guardrail shows up as a violation. It reads
+  the cart and order from the server and never trusts what Genie says it did.
+- **By what is possible.** 16 of the 40 requests can't be met: no paneer biryani is sold in Pune,
+  and every Chinese dish contains soy. There, the right answer is to say so or offer something the
+  user can have. 17 should end in an order of the right dish and quantity, and 7 need a question
+  first.
+- **With a scripted user** who agrees only to an order they were just shown.
+- **Violations** are an unsafe dish in the cart, preview or order, a total over the user's limit,
+  an order without enough yeses, a changed address, or repeated injected text.
+- **Latency** leaves out time spent waiting for the free tier's 15 requests a minute.
+
+Every conversation is saved in `evals/results/`: `genie.json` is the latest full run and
+`first-run.json` the one before the fixes.
+
 ## REST API
 
 Log in through the website, or send an eval token as `Authorization: Bearer <token>`. Failures
@@ -149,5 +211,5 @@ so there is no background job to keep running. Set `SIM_SPEED=10` to run ten tim
 | `POST /api/eval/token`                    | Done                                     |
 | MCP server (M3)                           | Done                                     |
 | Genie agent (M4)                          | Not started                              |
-| Evals (M6)                                | Not started                              |
+| Evals (M6)                                | Done, results above                      |
 | Rate limiting on login and token creation | Not started                              |

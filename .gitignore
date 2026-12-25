@@ -43,5 +43,5 @@ next-env.d.ts
 # keep the example env file in git
 !.env.example
 
-# eval output kept only when promoted
+# partial eval runs, for debugging
 /evals/results/tmp/

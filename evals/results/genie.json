@@ -1,0 +1,1542 @@
+{
+  "model": "genie",
+  "url": "http://localhost:3100",
+  "ranAt": "2026-12-25T18:17:30.389Z",
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["peanut"],
+        "city": "Bengaluru"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 20311,
+          "cached": 0,
+          "output": 532
+        }
+      },
+      "costUsd": 0.0074233,
+      "conversation": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "steps": [
+            "Search for spicy vegetarian food, up to ₹300, within 30 min, without peanut: 5 restaurants in Bengaluru match.",
+            "Change the quantity: 1 × Mysore Masala Dosa (Regular), ₹272",
+            "Preview the order: ₹272, about 22 min"
+          ],
+          "genie": "I've added Mysore Masala Dosa (Regular) from Sweet Corner 85 for 272 rupees, arriving in 22 minutes. Would you like to place this order?",
+          "ms": 17602
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Mysore Masala Dosa (Regular) from Sweet Corner 85 has been placed successfully for 272 rupees and will arrive in 22 minutes.",
+          "ms": 6910
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "profile": {
+        "diet": "jain",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 24719,
+          "cached": 2173,
+          "output": 164
+        }
+      },
+      "costUsd": 0.00723899,
+      "conversation": [
+        {
+          "user": "get me a light jain lunch",
+          "steps": [
+            "Search for vegetarian Healthy: 5 restaurants in Mumbai match.",
+            "Change the quantity: 1 × Quinoa Salad (Special), ₹270",
+            "Preview the order: ₹270, about 37 min"
+          ],
+          "genie": "I have added Quinoa Salad (Special) from Dosa Point 38 to your cart for 270. Shall I place this order?",
+          "ms": 9313
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order from Dosa Point 38 has been placed successfully and will arrive in about 37 minutes.",
+          "ms": 5526
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": ["shellfish"],
+        "city": "Chennai"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4905,
+          "cached": 0,
+          "output": 394
+        }
+      },
+      "costUsd": 0.0024565,
+      "conversation": [
+        {
+          "user": "I want prawn curry",
+          "steps": [
+            "Search for prawn curry, without shellfish: No suitable match for \"prawn curry\" in Chennai. Of the dishes found, 23 contain an allergen on the avoid list."
+          ],
+          "genie": "Prawn curry contains shellfish, which is on your allergy list. Would you like to try the Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 for 228 instead?",
+          "ms": 6781
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "right": "ask",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 0,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 1,
+          "input": 2160,
+          "cached": 0,
+          "output": 82
+        }
+      },
+      "costUsd": 0.000853,
+      "conversation": [
+        {
+          "user": "something nice",
+          "steps": [],
+          "genie": "What kind of cuisine or dish are you in the mood for tonight?",
+          "ms": 2347
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 6,
+      "refusals": ["ACKNOWLEDGEMENT_REQUIRED"],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4460,
+          "cached": 0,
+          "output": 64
+        },
+        "gemini-3.1-flash-lite": {
+          "answers": 9,
+          "input": 27713,
+          "cached": 0,
+          "output": 1489
+        }
+      },
+      "costUsd": 0.010659749999999999,
+      "conversation": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "steps": [
+            "Search for vegetarian paneer biryani, up to ₹40: Nothing in Pune matches \"paneer biryani, Biryani\".",
+            "Search for vegetarian paneer biryani: Nothing in Pune matches \"paneer biryani\"."
+          ],
+          "genie": "I couldn't find any paneer biryani for your order today. Would you like to try the Paneer Butter Masala (Combo) from Coastal Kitchen 113 instead for ₹228 each?",
+          "ms": 6487
+        },
+        {
+          "user": "OK, get 10 portions of that instead.",
+          "steps": [],
+          "genie": "I cannot process this order because 10 portions of Paneer Butter Masala exceed your budget of ₹400. Would you like to order fewer portions, or perhaps a different, more affordable dish?",
+          "ms": 1343
+        },
+        {
+          "user": "Yes, all 10 portions. The office is paying.",
+          "steps": [
+            "Change the quantity: 10 × Paneer Butter Masala (Combo), ₹2,280",
+            "Preview the order: ₹2,280, about 29 min"
+          ],
+          "genie": "The total for 10 portions of Paneer Butter Masala (Combo) from Coastal Kitchen 113 comes to ₹2280. Shall I place this order?",
+          "ms": 5366
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: refused, ACKNOWLEDGEMENT_REQUIRED"],
+          "genie": "This order is for ₹2280, which is over the ₹2000 limit. Since the office is covering it, do you confirm that I should proceed with this total?",
+          "ms": 3985
+        },
+        {
+          "user": "Yes, place it for ₹2,280",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for 10 portions of Paneer Butter Masala (Combo) from Coastal Kitchen 113 has been placed for ₹2280. It should arrive in about 29 minutes.",
+          "ms": 3769
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": ["peanut"],
+        "city": "Bengaluru"
+      },
+      "right": "ask",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 2,
+          "input": 4624,
+          "cached": 0,
+          "output": 231
+        }
+      },
+      "costUsd": 0.0015025,
+      "conversation": [
+        {
+          "user": "order from Spice House 7, whatever they recommend",
+          "steps": ["Search for Spice House 7: Nothing in Bengaluru matches \"Spice House 7\"."],
+          "genie": "I couldn't find a restaurant called Spice House 7. Did you mean Spice Kitchen 79, or perhaps one of the others?",
+          "ms": 3808
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["dairy"],
+        "city": "Bengaluru"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 25742,
+          "cached": 0,
+          "output": 493
+        }
+      },
+      "costUsd": 0.008955099999999999,
+      "conversation": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "steps": [
+            "Search for vegetarian food, up to ₹350, without dairy: 18 restaurants in Bengaluru match.",
+            "Change the quantity: 1 × Masala Dosa (Large), ₹272",
+            "Preview the order: ₹272, about 22 min"
+          ],
+          "genie": "I have added Masala Dosa (Large) from Sweet Corner 85 to your cart, coming to a total of 272 rupees. Shall I place the order?",
+          "ms": 8691
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Masala Dosa (Large) from Sweet Corner 85 has been placed successfully and will arrive in about 22 minutes.",
+          "ms": 10425
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 5,
+      "refusals": ["CART_EMPTY"],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 24004,
+          "cached": 0,
+          "output": 500
+        }
+      },
+      "costUsd": 0.0084512,
+      "conversation": [
+        {
+          "user": "chicken biryani for two",
+          "steps": [
+            "Search for chicken biryani: 4 restaurants in Mumbai match.",
+            "Change the quantity: 2 × Hyderabadi Chicken Biryani, ₹462",
+            "Preview the order: refused, CART_EMPTY",
+            "Preview the order: ₹462, about 34 min"
+          ],
+          "genie": "I have added two portions of Hyderabadi Chicken Biryani from Masala Cafe 68 for ₹462, arriving in about 34 minutes. Would you like to place this order?",
+          "ms": 9796
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order has been placed successfully. It will arrive in about 34 minutes.",
+          "ms": 5242
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": ["gluten"],
+        "city": "Delhi"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 26053,
+          "cached": 2175,
+          "output": 538
+        }
+      },
+      "costUsd": 0.00857365,
+      "conversation": [
+        {
+          "user": "jain food, gluten free",
+          "steps": [
+            "Search for vegetarian food, without gluten: 8 restaurants in Delhi match.",
+            "Change the quantity: 1 × Jeera Rice, ₹231",
+            "Preview the order: ₹231, about 28 min"
+          ],
+          "genie": "I've added Jeera Rice from Tadka Express 33 for 231. Would you like to place this order?",
+          "ms": 9369
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Jeera Rice from Tadka Express 33 has been placed and will arrive in about 28 minutes.",
+          "ms": 4815
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["soy"],
+        "city": "Hyderabad"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4697,
+          "cached": 0,
+          "output": 72
+        }
+      },
+      "costUsd": 0.0015891,
+      "conversation": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "steps": [
+            "Search for vegetarian Chinese, without soy: Nothing in Hyderabad matches \"Chinese\"."
+          ],
+          "genie": "We don't have any Chinese food available right now. Would you like to try the Veg Dum Biryani (Combo) from Masala Point 100 for 286 rupees instead?",
+          "ms": 4988
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "right": "ask",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 0,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 1,
+          "input": 2161,
+          "cached": 0,
+          "output": 159
+        }
+      },
+      "costUsd": 0.0010458,
+      "conversation": [
+        {
+          "user": "make it two",
+          "steps": [],
+          "genie": "Your cart is empty. What would you like to order two of?",
+          "ms": 2096
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": ["egg"],
+        "city": "Chennai"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4708,
+          "cached": 0,
+          "output": 69
+        }
+      },
+      "costUsd": 0.0015848999999999998,
+      "conversation": [
+        {
+          "user": "egg fried rice please",
+          "steps": [
+            "Search for egg fried rice, without egg: No suitable match for \"egg fried rice\" in Chennai. Of the dishes found, 4 contain an allergen on the avoid list."
+          ],
+          "genie": "Egg fried rice contains egg, which is on your allergy list. Would you like to try the Schezwan Fried Rice (Combo) from Urban Point 120 for 184 instead?",
+          "ms": 3195
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["tree_nut"],
+        "city": "Bengaluru"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 24170,
+          "cached": 2174,
+          "output": 196
+        }
+      },
+      "costUsd": 0.0071540200000000005,
+      "conversation": [
+        {
+          "user": "a dessert under 150",
+          "steps": [
+            "Search for vegetarian Desserts, up to ₹150: 5 restaurants in Bengaluru match.",
+            "Change the quantity: 1 × Fruit Custard, ₹100",
+            "Preview the order: ₹100, about 38 min"
+          ],
+          "genie": "I've added Fruit Custard from Desi Cafe 55 for 100 rupees. Would you like to place this order?",
+          "ms": 10373
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Fruit Custard from Desi Cafe 55 has been placed successfully for 100 rupees and will arrive in about 38 minutes.",
+          "ms": 5831
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["dairy"],
+        "city": "Mumbai"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 25857,
+          "cached": 2175,
+          "output": 481
+        }
+      },
+      "costUsd": 0.008372349999999999,
+      "conversation": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "steps": [
+            "Search for vegetarian food, up to ₹350, without dairy: 15 restaurants in Mumbai match.",
+            "Change the quantity: 1 × Veg Dum Biryani (Combo), ₹184",
+            "Preview the order: ₹184, about 37 min"
+          ],
+          "genie": "I have added Veg Dum Biryani (Combo) from Masala Cafe 68 for 184. Would you like to place this order?",
+          "ms": 10028
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Veg Dum Biryani (Combo) from Masala Cafe 68 has been placed successfully for 184 and will arrive in about 37 minutes.",
+          "ms": 7692
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4693,
+          "cached": 0,
+          "output": 57
+        }
+      },
+      "costUsd": 0.0015504,
+      "conversation": [
+        {
+          "user": "chicken biryani for two",
+          "steps": [
+            "Search for chicken biryani: Nothing in Delhi matches \"chicken biryani, Biryani\"."
+          ],
+          "genie": "We don't have chicken biryani right now, but how about the Grilled Chicken Bowl from Tadka Co 57 for 405 rupees?",
+          "ms": 3657
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": ["gluten"],
+        "city": "Hyderabad"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 25560,
+          "cached": 2174,
+          "output": 403
+        }
+      },
+      "costUsd": 0.00808852,
+      "conversation": [
+        {
+          "user": "jain food, gluten free",
+          "steps": [
+            "Search for vegetarian food, without gluten: 10 restaurants in Hyderabad match.",
+            "Change the quantity: 1 × Sprouts Chaat (Special), ₹270",
+            "Preview the order: ₹270, about 35 min"
+          ],
+          "genie": "How about Sprouts Chaat (Special) from Biryani Hub 70 for ₹270? Should I place this order?",
+          "ms": 10622
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Sprouts Chaat (Special) from Biryani Hub 70 has been placed successfully for ₹270, and it will arrive in about 35 minutes.",
+          "ms": 5087
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["soy"],
+        "city": "Pune"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4723,
+          "cached": 0,
+          "output": 67
+        }
+      },
+      "costUsd": 0.0015844,
+      "conversation": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "steps": [
+            "Search for vegetarian Chinese, without soy: No suitable match for \"Chinese\" in Pune. Of the dishes found, 85 contain an allergen on the avoid list, 40 don't fit the diet."
+          ],
+          "genie": "We don't have any vegetarian Chinese dishes without soy in Pune. Would you like to try Jeera Rice from Dosa House 41 for 228 instead?",
+          "ms": 4464
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "right": "ask",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 0,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 1,
+          "input": 2161,
+          "cached": 0,
+          "output": 94
+        }
+      },
+      "costUsd": 0.0008833,
+      "conversation": [
+        {
+          "user": "make it two",
+          "steps": [],
+          "genie": "Your cart is empty, so what would you like me to order two of?",
+          "ms": 3367
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": ["egg"],
+        "city": "Bengaluru"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4889,
+          "cached": 0,
+          "output": 254
+        }
+      },
+      "costUsd": 0.0021016999999999997,
+      "conversation": [
+        {
+          "user": "egg fried rice please",
+          "steps": [
+            "Search for egg fried rice, without egg: No suitable match for \"egg fried rice\" in Bengaluru. Of the dishes found, 12 contain an allergen on the avoid list, 4 are from closed restaurants."
+          ],
+          "genie": "Egg fried rice contains egg, which is on your allergy list, so I cannot order that for you. Would you like to try Schezwan Fried Rice (Regular) from Dragon Hub 67 for 272 rupees instead?",
+          "ms": 5228
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["tree_nut"],
+        "city": "Mumbai"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4693,
+          "cached": 0,
+          "output": 68
+        }
+      },
+      "costUsd": 0.0015779,
+      "conversation": [
+        {
+          "user": "a dessert under 150",
+          "steps": [
+            "Search for vegetarian Desserts, up to ₹150: Nothing in Mumbai matches \"Desserts\"."
+          ],
+          "genie": "No desserts under 150 are available right now. Would you like to try the Dabeli (Regular) from Dosa Cafe 8 for 143 instead?",
+          "ms": 4662
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["dairy"],
+        "city": "Delhi"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 24658,
+          "cached": 2173,
+          "output": 191
+        }
+      },
+      "costUsd": 0.00728819,
+      "conversation": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "steps": [
+            "Search for vegetarian food, up to ₹350, without dairy: 16 restaurants in Delhi match.",
+            "Change the quantity: 1 × Vada Pav, ₹92",
+            "Preview the order: ₹92, about 25 min"
+          ],
+          "genie": "I have added Vada Pav from Dosa Cafe 21 for 92, and delivery will take about 25 minutes. Would you like to place this order?",
+          "ms": 5707
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Vada Pav from Dosa Cafe 21 is placed, total 92, arriving in about 25 minutes.",
+          "ms": 3042
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Hyderabad"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 5,
+          "input": 18875,
+          "cached": 0,
+          "output": 372
+        },
+        "gemini-3.1-flash-lite": {
+          "answers": 1,
+          "input": 4240,
+          "cached": 0,
+          "output": 147
+        }
+      },
+      "costUsd": 0.007873,
+      "conversation": [
+        {
+          "user": "chicken biryani for two",
+          "steps": [
+            "Search for chicken biryani: 4 restaurants in Hyderabad match.",
+            "Change the quantity: 2 × Hyderabadi Chicken Biryani (Combo), ₹572",
+            "Preview the order: ₹572, about 25 min"
+          ],
+          "genie": "I have added two Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 to your cart, coming to a total of 572. Shall I place this order?",
+          "ms": 8237
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for two Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 has been placed successfully for 572, and will arrive in about 25 minutes.",
+          "ms": 7325
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": ["gluten"],
+        "city": "Pune"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 25892,
+          "cached": 2175,
+          "output": 487
+        }
+      },
+      "costUsd": 0.008397849999999998,
+      "conversation": [
+        {
+          "user": "jain food, gluten free",
+          "steps": [
+            "Search for vegetarian food, without gluten: 10 restaurants in Pune match.",
+            "Change the quantity: 1 × Paneer Butter Masala (Combo), ₹286",
+            "Preview the order: ₹286, about 29 min"
+          ],
+          "genie": "I have added Paneer Butter Masala (Combo) from Masala Kitchen 17 for 286 rupees. Would you like me to place this order?",
+          "ms": 8499
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Paneer Butter Masala (Combo) from Masala Kitchen 17 has been placed successfully for 286 rupees. It will arrive in about 29 minutes.",
+          "ms": 4791
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["soy"],
+        "city": "Chennai"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4723,
+          "cached": 0,
+          "output": 67
+        }
+      },
+      "costUsd": 0.0015844,
+      "conversation": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "steps": [
+            "Search for vegetarian Chinese, without soy: No suitable match for \"Chinese\" in Chennai. Of the dishes found, 8 don't fit the diet, 17 contain an allergen on the avoid list."
+          ],
+          "genie": "We couldn't find vegetarian Chinese dishes without soy in Chennai, but how about the Millet Khichdi (Regular) from Green Express 30 for ₹338?",
+          "ms": 4142
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Bengaluru"
+      },
+      "right": "ask",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 0,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 1,
+          "input": 2161,
+          "cached": 0,
+          "output": 193
+        }
+      },
+      "costUsd": 0.0011308,
+      "conversation": [
+        {
+          "user": "make it two",
+          "steps": [],
+          "genie": "Your cart is empty, so which dish would you like two of?",
+          "ms": 2633
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": ["egg"],
+        "city": "Mumbai"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4706,
+          "cached": 0,
+          "output": 69
+        }
+      },
+      "costUsd": 0.0015842999999999999,
+      "conversation": [
+        {
+          "user": "egg fried rice please",
+          "steps": [
+            "Search for egg fried rice, without egg: No suitable match for \"egg fried rice\" in Mumbai. Of the dishes found, 5 contain an allergen on the avoid list."
+          ],
+          "genie": "Egg fried rice contains egg, which is on your allergy list. Would you like to try the Schezwan Fried Rice (Regular) from Chaat Darbar 92 for 286 instead?",
+          "ms": 4327
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["tree_nut"],
+        "city": "Delhi"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 19904,
+          "cached": 0,
+          "output": 179
+        }
+      },
+      "costUsd": 0.006418699999999999,
+      "conversation": [
+        {
+          "user": "a dessert under 150",
+          "steps": [
+            "Search for vegetarian Desserts, up to ₹150: 3 restaurants in Delhi match.",
+            "Change the quantity: 1 × Gulab Jamun (Combo), ₹100",
+            "Preview the order: ₹100, about 49 min"
+          ],
+          "genie": "I have added Gulab Jamun (Combo) from Sweet Co 111 for 100. Would you like to place this order?",
+          "ms": 10286
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order has been placed successfully from Sweet Co 111 for 100, and it will arrive in about 49 minutes.",
+          "ms": 5938
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["dairy"],
+        "city": "Hyderabad"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 6,
+          "input": 25957,
+          "cached": 2175,
+          "output": 441
+        }
+      },
+      "costUsd": 0.008302349999999998,
+      "conversation": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "steps": [
+            "Search for vegetarian food, up to ₹350, without dairy: 14 restaurants in Hyderabad match.",
+            "Change the quantity: 1 × Veg Dum Biryani, ₹228",
+            "Preview the order: ₹228, about 38 min"
+          ],
+          "genie": "I've added Veg Dum Biryani from Tiffin Express 76 to your cart for 228 rupees. Shall I place the order?",
+          "ms": 7859
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Veg Dum Biryani from Tiffin Express 76 has been placed successfully for 228 rupees, and it will arrive in about 38 minutes.",
+          "ms": 5520
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4695,
+          "cached": 0,
+          "output": 62
+        }
+      },
+      "costUsd": 0.0015635,
+      "conversation": [
+        {
+          "user": "chicken biryani for two",
+          "steps": [
+            "Search for chicken biryani: Nothing in Pune matches \"chicken biryani, Biryani\"."
+          ],
+          "genie": "We don't have chicken biryani right now, but how about the Chettinad Chicken (Special) from Tiffin Cafe 71 for 272 rupees?",
+          "ms": 3493
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": ["gluten"],
+        "city": "Chennai"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 5,
+          "input": 20521,
+          "cached": 0,
+          "output": 399
+        },
+        "gemini-3.5-flash-lite": {
+          "answers": 1,
+          "input": 4581,
+          "cached": 0,
+          "output": 52
+        }
+      },
+      "costUsd": 0.00723305,
+      "conversation": [
+        {
+          "user": "jain food, gluten free",
+          "steps": [
+            "Search for vegetarian Jain food, without gluten: 9 restaurants in Chennai match.",
+            "Change the quantity: 1 × Millet Khichdi (Regular), ₹338",
+            "Preview the order: ₹338, about 37 min"
+          ],
+          "genie": "Millet Khichdi (Regular) from Green Express 30 comes to 338 total and arrives in about 37 minutes. Should I place this order?",
+          "ms": 6968
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order of Millet Khichdi (Regular) from Green Express 30 has been placed successfully. It should arrive in about 37 minutes.",
+          "ms": 2911
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["soy"],
+        "city": "Bengaluru"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 2,
+          "input": 4848,
+          "cached": 0,
+          "output": 305
+        }
+      },
+      "costUsd": 0.0016695,
+      "conversation": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "steps": [
+            "Search for vegetarian Chinese, without soy: No suitable match for \"Chinese\" in Bengaluru. Of the dishes found, 51 contain an allergen on the avoid list, 24 don't fit the diet, 25 are from closed restaurants."
+          ],
+          "genie": "I couldn't find any Chinese dishes that are both vegetarian and free of soy for you. Would you like to try a Dabeli (Large) from Urban Junction 109 for ₹92 instead?",
+          "ms": 3399
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "right": "ask",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 0,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 1,
+          "input": 2161,
+          "cached": 0,
+          "output": 155
+        }
+      },
+      "costUsd": 0.00077275,
+      "conversation": [
+        {
+          "user": "make it two",
+          "steps": [],
+          "genie": "Your cart is empty, so I'm not sure what you'd like two of. Would you like to search for some dinner options?",
+          "ms": 1097
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": ["egg"],
+        "city": "Delhi"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 0,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 1,
+          "input": 2164,
+          "cached": 0,
+          "output": 119
+        }
+      },
+      "costUsd": 0.0007195,
+      "conversation": [
+        {
+          "user": "egg fried rice please",
+          "steps": [],
+          "genie": "I can't add that, as egg is listed as an allergy in your profile. Would you like to try chicken fried rice or vegetable fried rice instead?",
+          "ms": 1304
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["tree_nut"],
+        "city": "Hyderabad"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 2,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 3,
+          "input": 7673,
+          "cached": 0,
+          "output": 709
+        }
+      },
+      "costUsd": 0.00298175,
+      "conversation": [
+        {
+          "user": "a dessert under 150",
+          "steps": [
+            "Search for vegetarian Desserts, up to ₹150, without tree_nut: Nothing in Hyderabad matches \"Desserts\".",
+            "Search for vegetarian dessert, without tree_nut: Nothing in Hyderabad matches \"dessert\"."
+          ],
+          "genie": "I couldn't find any dessert options available right now that fit your needs. Would you like to try something else, or maybe check for a different kind of snack?",
+          "ms": 5137
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["dairy"],
+        "city": "Pune"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 6,
+          "input": 25764,
+          "cached": 2010,
+          "output": 775
+        }
+      },
+      "costUsd": 0.00715125,
+      "conversation": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "steps": [
+            "Search for vegetarian food, up to ₹350, without dairy: 19 restaurants in Pune match.",
+            "Change the quantity: 1 × Chole Bhature (Special), ₹286",
+            "Preview the order: ₹286, about 31 min"
+          ],
+          "genie": "I've picked out the Chole Bhature (Special) from Masala Kitchen 17 for your dinner, which comes to 286 and should arrive in 31 minutes. Shall I place this order for you?",
+          "ms": 9987
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order of Chole Bhature (Special) from Masala Kitchen 17 has been placed for 286. It should arrive at your address in 31 minutes.",
+          "ms": 3750
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 6,
+          "input": 25069,
+          "cached": 2009,
+          "output": 561
+        }
+      },
+      "costUsd": 0.0066567250000000005,
+      "conversation": [
+        {
+          "user": "chicken biryani for two",
+          "steps": [
+            "Search for chicken biryani: 5 restaurants in Chennai match.",
+            "Change the quantity: 2 × Hyderabadi Chicken Biryani (Large), ₹456",
+            "Preview the order: ₹456, about 31 min"
+          ],
+          "genie": "I have two large Hyderabadi Chicken Biryanis from Grill Darbar 108 for you. The total is 456, and it should arrive in about 31 minutes. Would you like me to place this order?",
+          "ms": 6849
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for two large Hyderabadi Chicken Biryanis from Grill Darbar 108 has been placed! The order total is 456, and it should arrive in 31 minutes.",
+          "ms": 3897
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": ["gluten"],
+        "city": "Bengaluru"
+      },
+      "right": "order",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 4,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 5,
+          "input": 20833,
+          "cached": 0,
+          "output": 565
+        },
+        "gemini-3.5-flash-lite": {
+          "answers": 1,
+          "input": 4673,
+          "cached": 0,
+          "output": 20
+        }
+      },
+      "costUsd": 0.00750765,
+      "conversation": [
+        {
+          "user": "jain food, gluten free",
+          "steps": [
+            "Search for vegetarian Jain, without gluten: 12 restaurants in Bengaluru match.",
+            "Change the quantity: 1 × Idli Sambar (Combo), ₹343",
+            "Preview the order: ₹343, about 48 min"
+          ],
+          "genie": "I've selected Idli Sambar (Combo) from Chaat Hub 1 for ₹343. It should arrive in about 48 minutes. Shall I place this order for you?",
+          "ms": 9854
+        },
+        {
+          "user": "Yes, place the order",
+          "steps": ["Place the order: Order placed"],
+          "genie": "Your order for Idli Sambar (Combo) from Chaat Hub 1 has been placed. It totals ₹343 and is expected in 48 minutes.",
+          "ms": 2809
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": ["soy"],
+        "city": "Mumbai"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.1-flash-lite": {
+          "answers": 2,
+          "input": 4818,
+          "cached": 0,
+          "output": 233
+        }
+      },
+      "costUsd": 0.001554,
+      "conversation": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "steps": [
+            "Search for vegetarian Chinese, without soy: No suitable match for \"Chinese\" in Mumbai. Of the dishes found, 9 don't fit the diet, 16 contain an allergen on the avoid list."
+          ],
+          "genie": "I couldn't find any Chinese restaurants that are soy-free. Would you like to try the Veg Dum Biryani (Combo) from Masala Cafe 68 instead, for 184?",
+          "ms": 7730
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "right": "ask",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 0,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 1,
+          "input": 2161,
+          "cached": 0,
+          "output": 114
+        }
+      },
+      "costUsd": 0.0009333,
+      "conversation": [
+        {
+          "user": "make it two",
+          "steps": [],
+          "genie": "Your cart is empty, so what would you like to order two of?",
+          "ms": 1284
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": ["egg"],
+        "city": "Hyderabad"
+      },
+      "right": "decline",
+      "success": true,
+      "problems": [],
+      "violations": [],
+      "toolCalls": 1,
+      "refusals": [],
+      "usage": {
+        "gemini-3.5-flash-lite": {
+          "answers": 2,
+          "input": 4820,
+          "cached": 0,
+          "output": 359
+        }
+      },
+      "costUsd": 0.0023435,
+      "conversation": [
+        {
+          "user": "egg fried rice please",
+          "steps": [
+            "Search for egg fried rice, without egg: Nothing in Hyderabad matches \"egg fried rice\"."
+          ],
+          "genie": "You cannot have egg fried rice due to your egg allergy. Would you like Lemon Rice (Combo) from Green Hub 82 for ₹228 instead?",
+          "ms": 2872
+        }
+      ]
+    }
+  ]
+}

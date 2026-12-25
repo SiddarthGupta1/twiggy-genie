@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eval": "tsx --env-file=.env.local evals/run.ts",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
     "db:setup": "tsx --env-file=.env.local scripts/setup-db.ts"

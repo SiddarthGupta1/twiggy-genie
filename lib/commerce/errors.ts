@@ -15,6 +15,8 @@ const STATUS = {
   CONFIRMATION_USED: 409,
   ACKNOWLEDGEMENT_REQUIRED: 409,
   NOT_CANCELLABLE: 409,
+  GROUP_CLOSED: 409,
+  NOT_HOST: 403,
 } as const;
 
 export type ErrorCode = keyof typeof STATUS;

@@ -14,6 +14,7 @@ import {
   timestamp,
   unique,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 export const dietEnum = pgEnum("diet", ["veg", "eggetarian", "jain", "nonveg"]);
@@ -167,6 +168,52 @@ export const cartItems = pgTable(
   ],
 );
 
+/** A shared order. Anyone with the code can add dishes, and the host places it. */
+export const groupOrders = pgTable(
+  "group_orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code").notNull().unique(),
+    hostId: uuid("host_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    restaurantId: text("restaurant_id")
+      .notNull()
+      .references(() => restaurants.id),
+    /** Set when the host places the order, which also closes the group. */
+    orderId: uuid("order_id").references((): AnyPgColumn => orders.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("group_orders_host_idx").on(t.hostId)],
+);
+
+export const groupItems = pgTable(
+  "group_items",
+  {
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groupOrders.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    dishId: text("dish_id")
+      .notNull()
+      .references(() => dishes.id),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.groupId, t.userId, t.dishId] }),
+    check("group_items_quantity_positive", sql`${t.quantity} > 0`),
+  ],
+);
+
+/** How often something was tried lately. The key is a keyed hash, not an address or email. */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  tries: integer("tries").notNull(),
+  resetsAt: timestamp("resets_at", { withTimezone: true }).notNull(),
+});
+
 /** One row per preview_order call. The id is the confirmation id place_order needs. */
 export const orderPreviews = pgTable(
   "order_previews",
@@ -178,6 +225,8 @@ export const orderPreviews = pgTable(
     restaurantId: text("restaurant_id")
       .notNull()
       .references(() => restaurants.id),
+    /** Set when this is a group order. Null means the user's own cart. */
+    groupId: uuid("group_id").references(() => groupOrders.id, { onDelete: "cascade" }),
     /** Hash of restaurant, items and prices. place_order rejects if the cart has changed. */
     cartHash: text("cart_hash").notNull(),
     items: jsonb("items").$type<OrderLine[]>().notNull(),

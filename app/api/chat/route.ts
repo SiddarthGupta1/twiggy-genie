@@ -17,6 +17,7 @@ import { genieModel, isUnavailable } from "@/lib/genie/model";
 import { buildInstructions } from "@/lib/genie/prompt";
 import { connectTwiggy } from "@/lib/genie/twiggy";
 import { readBody, withUser } from "@/lib/http/api";
+import { limitTries } from "@/lib/http/rate-limit";
 import { mcpHandler } from "@/lib/mcp/handler";
 
 export const maxDuration = 60;
@@ -49,6 +50,7 @@ async function readConversation(request: Request): Promise<UIMessage[]> {
 export const POST = withUser(
   async ({ db, user, request }) => {
     const conversation = await readConversation(request);
+    await limitTries(db, "chat", user.userId);
     const [token, cart, preferences] = await Promise.all([
       issueToken(db, user.userId, { label: "Genie", ttlDays: TOKEN_TTL_DAYS }),
       viewCart(db, user),

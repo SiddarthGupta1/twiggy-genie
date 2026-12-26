@@ -4,6 +4,7 @@ import { authenticate } from "@/lib/auth/current-user";
 import type { AuthedUser } from "@/lib/auth/tokens";
 import { CommerceError } from "@/lib/commerce/errors";
 import { getDb, type Db } from "@/lib/db/client";
+import { TooManyRequests } from "./rate-limit";
 
 export type ApiIssue = { field: string; message: string };
 export type ApiError = { error: { code: string; message: string; issues?: ApiIssue[] } };
@@ -24,6 +25,11 @@ export async function respond(work: () => Promise<Response>): Promise<Response> 
   } catch (error) {
     if (error instanceof CommerceError) {
       return errorResponse(error.status, error.code, error.message);
+    }
+    if (error instanceof TooManyRequests) {
+      const response = errorResponse(429, "RATE_LIMITED", error.message);
+      response.headers.set("Retry-After", String(error.retryAfterSeconds));
+      return response;
     }
     if (error instanceof z.ZodError) {
       const issues = toIssues(error);

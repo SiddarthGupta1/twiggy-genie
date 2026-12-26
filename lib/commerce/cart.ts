@@ -17,7 +17,7 @@ import { etaMinutes } from "./eta";
 
 export const MAX_QUANTITY = 50;
 
-type CartLine = { dish: Dish; quantity: number };
+export type CartLine = { dish: Dish; quantity: number };
 export type LoadedCart = {
   /** Allergens mentioned while building this cart, on top of the profile. */
   avoidAllergens: string[];
@@ -219,11 +219,6 @@ export async function clearCart(db: Db, user: AuthedUser): Promise<CartView> {
     askAfresh(db, user.userId),
   ]);
   return toView(user, EMPTY_CART);
-}
-
-/** Removes everything, including any allergens mentioned for this cart. */
-export async function emptyCart(tx: Db, cartId: string) {
-  await tx.delete(carts).where(eq(carts.id, cartId));
 }
 
 /** A changed cart is a new question: a second yes asked for earlier no longer counts. */

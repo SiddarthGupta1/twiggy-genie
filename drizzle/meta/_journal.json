@@ -29,6 +29,13 @@
       "when": 1798068762522,
       "tag": "0003_genie_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798237216775,
+      "tag": "0004_group_orders_and_rate_limits",
+      "breakpoints": true
     }
   ]
 }

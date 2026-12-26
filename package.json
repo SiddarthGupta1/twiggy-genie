@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.147",
-    "@ai-sdk/groq": "^4.0.100",
     "@ai-sdk/mcp": "^2.0.120",
     "@ai-sdk/react": "^4.0.212",
     "@modelcontextprotocol/server": "^2.6.0",

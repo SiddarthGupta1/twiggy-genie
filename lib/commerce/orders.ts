@@ -5,27 +5,21 @@ import type { AuthedUser } from "@/lib/auth/tokens";
 import type { Db } from "@/lib/db/client";
 import { orderEvents, orderPreviews, orders, restaurants, type OrderLine } from "@/lib/db/schema";
 import { budgetFlags, HIGH_VALUE_RUPEES } from "@/lib/guardrails/budget";
-import {
-  cartBlock,
-  cartPrepMinutes,
-  cartTotal,
-  emptyCart,
-  loadCartForUpdate,
-  type LoadedCart,
-} from "./cart";
+import { cartPrepMinutes, cartTotal } from "./cart";
 import type { Restaurant } from "./catalogue";
 import { CommerceError } from "./errors";
 import { etaMinutes } from "./eta";
+import { cartSource, groupSource, type OrderSource } from "./order-source";
 import { eventsUntil, orderSchedule } from "./simulator";
 
 const CONFIRMATION_TTL_MS = 5 * 60 * 1000;
 
 type Order = typeof orders.$inferSelect;
 
-/** Works out exactly what would be ordered, or throws the first rule the cart breaks. */
-function buildCheckout(user: AuthedUser, loaded: LoadedCart) {
-  const block = cartBlock(user, loaded);
-  if (block) throw new CommerceError(block.code, block.message);
+/** Works out exactly what would be ordered, or throws the first rule it breaks. */
+async function buildCheckout(tx: Db, user: AuthedUser, source: OrderSource) {
+  const loaded = await source.load(tx);
+  if (loaded.block) throw new CommerceError(loaded.block.code, loaded.block.message);
   const restaurant = loaded.restaurant as Restaurant;
 
   const items: OrderLine[] = loaded.lines.map(({ dish, quantity }) => ({
@@ -45,7 +39,7 @@ function buildCheckout(user: AuthedUser, loaded: LoadedCart) {
     etaMinutes: etaMinutes(prepMinutes, restaurant, user),
     /** Changes if anything the user agreed to changes. */
     cartHash: createHash("sha256")
-      .update(JSON.stringify([restaurant.id, items, deliveryAddress]))
+      .update(JSON.stringify([restaurant.id, items, deliveryAddress, source.groupId]))
       .digest("hex"),
   };
 }
@@ -54,9 +48,14 @@ function buildCheckout(user: AuthedUser, loaded: LoadedCart) {
  * Freezes the cart and returns the confirmation id place_order needs. The id proves this user
  * was shown this exact order, which a model saying "the user agreed" can't.
  */
-export async function previewOrder(db: Db, user: AuthedUser, now = new Date()) {
+export async function previewOrder(
+  db: Db,
+  user: AuthedUser,
+  now = new Date(),
+  source = cartSource(user),
+) {
   return db.transaction(async (tx) => {
-    const checkout = buildCheckout(user, await loadCartForUpdate(tx, user.userId));
+    const checkout = await buildCheckout(tx, user, source);
     const flags = budgetFlags(checkout.total, user.defaultBudget);
     const confirmationId = "cnf_" + randomBytes(24).toString("base64url");
     const expiresAt = new Date(now.getTime() + CONFIRMATION_TTL_MS);
@@ -82,6 +81,7 @@ export async function previewOrder(db: Db, user: AuthedUser, now = new Date()) {
       id: confirmationId,
       userId: user.userId,
       restaurantId: checkout.restaurant.id,
+      groupId: source.groupId,
       cartHash: checkout.cartHash,
       items: checkout.items,
       total: checkout.total,
@@ -142,8 +142,8 @@ export async function placeOrder(
       );
     }
 
-    const loaded = await loadCartForUpdate(tx, user.userId);
-    const checkout = buildCheckout(user, loaded);
+    const source = preview.groupId ? groupSource(user, preview.groupId) : cartSource(user);
+    const checkout = await buildCheckout(tx, user, source);
     if (checkout.cartHash !== preview.cartHash) {
       throw new CommerceError(
         "CART_CHANGED",
@@ -188,7 +188,7 @@ export async function placeOrder(
       .update(orderPreviews)
       .set({ usedAt: now })
       .where(and(eq(orderPreviews.userId, user.userId), isNull(orderPreviews.usedAt)));
-    await emptyCart(tx, loaded.cartId);
+    await source.finish(tx, order.id);
     return { order: toView(order, checkout.restaurant.name, now) };
   });
 
@@ -198,25 +198,33 @@ export async function placeOrder(
   return outcome.order;
 }
 
-function toView(order: Order, restaurantName: string, now: Date) {
+/** How far along an order is. Safe to show everyone in a group order. */
+export function orderProgress(order: Order, now: Date) {
   const events = eventsUntil(order, now);
   const { status } = events[events.length - 1];
   const deliveredAt = orderSchedule(order)[4].at;
   const active = status !== "DELIVERED" && status !== "CANCELLED";
+  return {
+    status,
+    events,
+    minutesRemaining: active
+      ? Math.max(0, Math.ceil((deliveredAt.getTime() - now.getTime()) / 60_000))
+      : null,
+  };
+}
+
+function toView(order: Order, restaurantName: string, now: Date) {
+  const progress = orderProgress(order, now);
   return {
     id: order.id,
     restaurant: { id: order.restaurantId, name: restaurantName },
     items: order.items,
     total: order.total,
     deliveryAddress: order.deliveryAddress,
-    status,
-    events,
+    ...progress,
     placedAt: order.placedAt,
     etaMinutes: order.etaMinutes,
-    minutesRemaining: active
-      ? Math.max(0, Math.ceil((deliveredAt.getTime() - now.getTime()) / 60_000))
-      : null,
-    canCancel: isCancellable(status),
+    canCancel: isCancellable(progress.status),
   };
 }
 

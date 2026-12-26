@@ -5,7 +5,8 @@ import { api, asFailure, reloadInto, type ApiFailure } from "@/lib/http/client";
 import { EMPTY_DRAFT } from "./profile-draft";
 import { FieldError, ProfileFields } from "./profile-fields";
 
-export function SignupForm() {
+/** `next` is where to go afterwards, if they were on their way somewhere. */
+export function SignupForm({ next = "/restaurants" }: { next?: string }) {
   const [profile, setProfile] = useState(EMPTY_DRAFT);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [busy, setBusy] = useState(false);
@@ -23,7 +24,7 @@ export function SignupForm() {
         password: form.get("password"),
         profile,
       });
-      reloadInto("/restaurants");
+      reloadInto(next);
     } catch (error) {
       setFailure(asFailure(error));
       setBusy(false);

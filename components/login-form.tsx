@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { api, asFailure, reloadInto } from "@/lib/http/client";
 
-export function LoginForm() {
+/** `next` is where to go afterwards, if they were on their way somewhere. */
+export function LoginForm({ next = "/restaurants" }: { next?: string }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -17,7 +18,7 @@ export function LoginForm() {
         email: form.get("email"),
         password: form.get("password"),
       });
-      reloadInto("/restaurants");
+      reloadInto(next);
     } catch (error) {
       setMessage(asFailure(error).message);
       setBusy(false);

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { blockedLabel } from "@/components/blocked-label";
 import { CartPanel } from "@/components/cart-panel";
 import { DishRow } from "@/components/dish-row";
 import { Rating } from "@/components/marks";
+import { StartGroup } from "@/components/start-group";
 import { requirePageUser } from "@/lib/auth/current-user";
 import type { AuthedUser } from "@/lib/auth/tokens";
 import { CommerceError } from "@/lib/commerce/errors";
 import { getMenu, type Menu } from "@/lib/commerce/menu";
 import { getDb } from "@/lib/db/client";
-import { allergenLabel, DIET_LABELS } from "@/lib/format";
-import { allergenConflicts } from "@/lib/guardrails/allergens";
 
 export const metadata: Metadata = { title: "Menu" };
 
@@ -21,13 +21,6 @@ async function loadMenu(user: AuthedUser, id: string): Promise<Menu> {
     if (error instanceof CommerceError && error.code === "NOT_FOUND") notFound();
     throw error;
   }
-}
-
-function blockedLabel(user: AuthedUser, dish: Menu["dishes"][number]): string | undefined {
-  if (!dish.blocked) return undefined;
-  if (dish.blocked.code === "DIET_BLOCKED") return `Not ${DIET_LABELS[user.diet].toLowerCase()}`;
-  const conflicts = allergenConflicts(dish.allergens, user.allergens);
-  return `Contains ${conflicts.map(allergenLabel).join(", ").toLowerCase()}`;
 }
 
 export default async function MenuPage({ params }: PageProps<"/restaurants/[id]">) {
@@ -54,6 +47,7 @@ export default async function MenuPage({ params }: PageProps<"/restaurants/[id]"
             {unavailable}
           </p>
         )}
+        {!unavailable && <StartGroup restaurantId={restaurant.id} />}
 
         <h2 className="mt-8 text-xl font-bold">
           {safe.length > 0

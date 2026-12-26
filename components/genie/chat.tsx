@@ -19,6 +19,7 @@ import { CartPanel } from "../cart-panel";
 import { useCart } from "../cart-provider";
 import { MemoryPanel } from "./memory-panel";
 import { lastResult, Message } from "./message";
+import { speak, VoiceButton } from "./voice";
 
 const transport = new DefaultChatTransport({ api: "/api/chat" });
 const CART_TOOLS = ["add_to_cart", "place_order"];
@@ -35,6 +36,9 @@ export function GenieChat({ userId, starters, preferences }: Props) {
     transport,
   });
   const [input, setInput] = useState("");
+  const [voiceProblem, setVoiceProblem] = useState("");
+  /** Set when the message was spoken, so the reply is spoken too. */
+  const usedVoice = useRef(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLOListElement>(null);
   const following = useRef(true);
@@ -75,7 +79,8 @@ export function GenieChat({ userId, starters, preferences }: Props) {
       else if (page.scrollHeight === followedHeight) following.current = false;
     };
     const growth = new ResizeObserver(() => {
-      if (!following.current) return;
+      // An empty chat has nothing to follow, and scrolling would hide the page title.
+      if (!following.current || !log.current?.childElementCount) return;
       followedHeight = page.scrollHeight;
       window.scrollTo({ top: followedHeight });
     });
@@ -87,9 +92,20 @@ export function GenieChat({ userId, starters, preferences }: Props) {
     };
   }, []);
 
+  const speakReply = useEffectEvent(() => {
+    const last = messages.at(-1);
+    if (!usedVoice.current || last?.role !== "assistant") return;
+    usedVoice.current = false;
+    speak(last.parts.map((part) => (part.type === "text" ? part.text : "")).join(" "));
+  });
+  useEffect(() => {
+    if (!working) speakReply();
+  }, [working]);
+
   function send(text: string) {
     if (!text.trim() || working) return;
     clearError();
+    setVoiceProblem("");
     setInput("");
     following.current = true;
     void sendMessage({ text: text.trim() });
@@ -108,6 +124,7 @@ export function GenieChat({ userId, starters, preferences }: Props) {
 
   function startAgain() {
     void stop();
+    window.speechSynthesis?.cancel();
     clearError();
     setMessages([]);
     sessionStorage.removeItem(storageKey);
@@ -177,6 +194,11 @@ export function GenieChat({ userId, starters, preferences }: Props) {
               </Link>
             </p>
           )}
+          {voiceProblem && (
+            <p role="alert" className="text-chilli mb-2 text-sm">
+              {voiceProblem}
+            </p>
+          )}
           <form onSubmit={submit} className="flex items-end gap-2">
             <label htmlFor="message" className="sr-only">
               Message Genie
@@ -191,6 +213,15 @@ export function GenieChat({ userId, starters, preferences }: Props) {
               onKeyDown={sendOnEnter}
               placeholder={yes ? "Or say what to change" : "What do you feel like eating?"}
               className="input field-sizing-content max-h-40 min-h-11 resize-none py-2.5"
+            />
+            <VoiceButton
+              disabled={working}
+              onText={(text) => {
+                setVoiceProblem("");
+                setInput(text);
+                usedVoice.current = true;
+              }}
+              onProblem={setVoiceProblem}
             />
             {working ? (
               <button type="button" className="btn btn-quiet min-h-11" onClick={() => void stop()}>

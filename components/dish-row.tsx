@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { allergenLabel, rupees } from "@/lib/format";
 import type { Dish } from "@/lib/commerce/catalogue";
 import { useCart } from "./cart-provider";
@@ -12,9 +13,11 @@ type Props = {
   blocked?: string;
   /** Hides the button when the whole restaurant can't take orders. */
   orderable?: boolean;
+  /** Replaces the button that adds to the user's own cart. */
+  action?: ReactNode;
 };
 
-export function DishRow({ dish, etaMinutes, blocked, orderable = true }: Props) {
+export function DishRow({ dish, etaMinutes, blocked, orderable = true, action }: Props) {
   const { cart, busy, add } = useCart();
   const inCart = cart.items.find((item) => item.dishId === dish.id)?.quantity ?? 0;
 
@@ -43,6 +46,8 @@ export function DishRow({ dish, etaMinutes, blocked, orderable = true }: Props) 
         <span className="text-chilli max-w-32 shrink-0 text-right text-sm font-medium">
           {blocked}
         </span>
+      ) : action !== undefined ? (
+        action
       ) : (
         orderable && (
           <button

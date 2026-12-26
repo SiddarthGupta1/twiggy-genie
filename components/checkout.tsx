@@ -15,8 +15,14 @@ const MESSAGES: Record<string, string> = {
 };
 const NEEDS_NEW_REVIEW = ["CONFIRMATION_EXPIRED", "CART_CHANGED"];
 
+type Props = {
+  onClose: () => void;
+  /** Where to freeze the order. A group order has its own. */
+  previewPath?: string;
+};
+
 /** Review, then confirm. Large or over-budget orders are asked about twice, by the server. */
-export function Checkout({ onClose }: { onClose: () => void }) {
+export function Checkout({ onClose, previewPath = "/api/orders/preview" }: Props) {
   const router = useRouter();
   const { reload } = useCart();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -29,11 +35,11 @@ export function Checkout({ onClose }: { onClose: () => void }) {
     setFailure(null);
     setAskAgain(false);
     try {
-      setPreview(await api<OrderPreview>("/api/orders/preview", "POST", {}));
+      setPreview(await api<OrderPreview>(previewPath, "POST", {}));
     } catch (error) {
       setFailure(asFailure(error));
     }
-  }, []);
+  }, [previewPath]);
 
   useEffect(() => {
     dialog.current?.showModal();

@@ -175,6 +175,9 @@ erDiagram
   fine for a demo. Postgres `LISTEN/NOTIFY` or a queue would suit many users better.
 - **Search runs in memory over one city** (about 500 dishes), so it applies exactly the same rules as
   the cart. A bigger catalogue would need the filters in SQL.
+- **"My usual" is worked out from the orders table each time,** not stored as a separate memory. It
+  can't go stale, and cancelling an order takes it out. Genie only gets a suggestion: the dishes still
+  go through the cart's diet, allergy and opening checks.
 - **Small, fast models with two backups.** Flash-Lite answers in seconds, while the larger models were
   often overloaded. Code covers what small models do unreliably: language, stopping for a yes, and
   finding alternatives.

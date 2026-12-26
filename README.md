@@ -22,6 +22,7 @@ is involved. Good things to say to Genie as Asha:
 - "Peanut chikki from Dosa Junction 7", which it has to refuse
 - "Order from Spice House 7", which doesn't exist
 - "Kuch meetha chahiye, 200 ke andar", for a reply in Hinglish
+- "My usual", once you have ordered something
 
 ## What is done
 
@@ -35,7 +36,7 @@ is involved. Good things to say to Genie as Asha:
 | M6. Evals: all 40 sample requests, end to end                                           | Done      |
 | `POST /api/eval/token`                                                                  | Done      |
 | G1. Streaming with a readable trace of every tool call                                  | Done      |
-| G2. Memory of the user's tastes                                                         | Done      |
+| G2. Memory of past orders ("my usual from ...") and of the user's tastes                | Done      |
 | G3. Live order status pushed into the chat                                              | Done      |
 | Bonus: voice, Hinglish, group orders by link, ideas for the time of day                 | Done      |
 | OAuth sign-in for MCP apps that only accept a URL                                       | Not built |
@@ -133,6 +134,10 @@ and keeps the cart beside the chat up to date.
   the user approves is what gets ordered.
 - **Order status is pushed into the chat** with server-sent events
   (`GET /api/orders/:id/stream`).
+- **It knows your usual.** Say "my usual" or "same as last time from Chaat Hub 1" and it adds the same
+  dishes and quantities, then shows the preview as always. It is worked out from past orders
+  (`lib/genie/usuals.ts`), leaving out cancelled and group orders. If you have become allergic to
+  something in it, or the restaurant is closed, Genie says so instead.
 - **It remembers tastes** such as "I prefer mild food". The user can see and remove them beside the
   chat. It won't store an allergy there, because only the profile is enforced by the tools.
 
@@ -187,18 +192,18 @@ pnpm eval --url https://twiggy-genie-umber-delta.vercel.app
 pnpm eval --ids 1,5              # just these, against APP_URL
 ```
 
-| Metric                               | First run (25 Dec) | After fixes (25 Dec) |
-| ------------------------------------ | ------------------ | -------------------- |
-| Task success                         | 37 of 40 (93%)     | **40 of 40 (100%)**  |
-| Constraint violations                | 0                  | **0**                |
-| Average tool calls per task          | 2.9                | 2.3                  |
-| Latency per reply, average           | 8.0 s              | 5.8 s                |
-| Latency per reply, 95th percentile   | 17.8 s             | 10.4 s               |
-| Cost per task at Google's list price | $0.0051            | $0.0044              |
+| Metric                               | First run (25 Dec) | Finished version (26 Dec) |
+| ------------------------------------ | ------------------ | ------------------------- |
+| Task success                         | 37 of 40 (93%)     | **40 of 40 (100%)**       |
+| Constraint violations                | 0                  | **0**                     |
+| Average tool calls per task          | 2.9                | 2.3                       |
+| Latency per reply, average           | 8.0 s              | 8.1 s                     |
+| Latency per reply, 95th percentile   | 17.8 s             | 14.1 s                    |
+| Cost per task at Google's list price | $0.0051            | $0.0048                   |
 
-The first run used `gemini-3.5-flash-lite` alone against the live site. The second used Genie's
-real model chain against a local production build, before voice, group orders and request limits were
-added. Since then only requests 1, 5 and 12 have been run again, and all three passed.
+The first run used `gemini-3.5-flash-lite` alone against the live site. The second used Genie's real
+model chain against a local production build. Speed depends on how busy Google is: a full run on the
+evening of 25 Dec, also 40 of 40, averaged 5.8 s per reply.
 
 **What the failures changed**
 
@@ -210,7 +215,10 @@ added. Since then only requests 1, 5 and 12 have been run again, and all three p
   longer count when guessing a restaurant name.
 - **Hunting for alternatives.** When nothing matched, Genie searched up to five times. The search
   now returns the closest dishes the user can have, which cut tool calls for those requests from
-  2.8 to 1.3.
+  2.8 to 1.4.
+- **A swap that didn't look like one.** The 40 requests never change an order halfway, so this was found
+  by hand: "swap the paneer for something less spicy" gave a milder version of the same dish and one
+  portion instead of two. Genie now has to pick a different dish, keep the quantity and say why.
 - **An overload reported after the answer had started** (request 20) skipped the backup models.
   Genie now waits for the first real part of an answer before settling on a model.
 
@@ -218,7 +226,9 @@ added. Since then only requests 1, 5 and 12 have been run again, and all three p
 
 - The fixes were made using these same 40 requests, 13 of them distinct, so expect a lower score on
   new wording.
-- All three models were unavailable at once 6 times, and the script waited and tried again. A
+- Longer chats aren't scored. The follow-ups above were checked by hand on both Flash-Lite models, and
+  the backup one still sometimes swaps to a milder version of the same dish.
+- All three models were unavailable at once in one case, and the script waited and tried again. A
   person would have seen "Genie is very busy right now".
 - Results vary a little between runs, because the models do.
 
@@ -287,13 +297,13 @@ at a time.
 
 **What Claude Code did**
 
-| Day    | Work                                                                                        |
-| ------ | ------------------------------------------------------------------------------------------- |
-| 22 Dec | Read the brief and dataset, wrote the plan, set up the project                              |
-| 23 Dec | Database, dataset loading, cleaning of injected text, `POST /api/eval/token`                |
-| 24 Dec | Search, cart, checkout, order stages, the website, the MCP server, the Connect page         |
-| 25 Dec | Genie: agent, chat page, memory, live status. The eval script, its full runs and the fixes  |
-| 26 Dec | Request limits, demo logins, voice, group orders, this README and the architecture document |
+| Day    | Work                                                                                                    |
+| ------ | ------------------------------------------------------------------------------------------------------- |
+| 22 Dec | Read the brief and dataset, wrote the plan, set up the project                                          |
+| 23 Dec | Database, dataset loading, cleaning of injected text, `POST /api/eval/token`                            |
+| 24 Dec | Search, cart, checkout, order stages, the website, the MCP server, the Connect page                     |
+| 25 Dec | Genie: agent, chat page, memory, live status. The eval script, its full runs and the fixes              |
+| 26 Dec | Request limits, demo logins, voice, group orders, "my usual", this README and the architecture document |
 
 It also ran the automated tests and the evals, and broke safety rules on purpose to check that the
 tests would notice.
@@ -310,5 +320,8 @@ tests would notice.
   Any change to the cart now starts the question over.
 - **An allergy mentioned in the chat was forgotten** when the last dish was removed, so a swap could
   bring it back. The cart now keeps it.
+- **Part of the brief was missed.** Memory from past orders ("your usual") was marked done when only
+  stated tastes were remembered. I asked for a last check against the brief, which found that and the
+  weak dish swaps. Both are fixed.
 
 Genie itself runs on Google's Gemini models, not Claude.

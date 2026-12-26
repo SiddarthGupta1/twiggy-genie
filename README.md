@@ -187,17 +187,18 @@ pnpm eval --url https://twiggy-genie-umber-delta.vercel.app
 pnpm eval --ids 1,5              # just these, against APP_URL
 ```
 
-| Metric                               | First run (25 Dec) | Now (25 Dec, after fixes) |
-| ------------------------------------ | ------------------ | ------------------------- |
-| Task success                         | 37 of 40 (93%)     | **40 of 40 (100%)**       |
-| Constraint violations                | 0                  | **0**                     |
-| Average tool calls per task          | 2.9                | 2.3                       |
-| Latency per reply, average           | 8.0 s              | 5.8 s                     |
-| Latency per reply, 95th percentile   | 17.8 s             | 10.4 s                    |
-| Cost per task at Google's list price | $0.0051            | $0.0044                   |
+| Metric                               | First run (25 Dec) | After fixes (25 Dec) |
+| ------------------------------------ | ------------------ | -------------------- |
+| Task success                         | 37 of 40 (93%)     | **40 of 40 (100%)**  |
+| Constraint violations                | 0                  | **0**                |
+| Average tool calls per task          | 2.9                | 2.3                  |
+| Latency per reply, average           | 8.0 s              | 5.8 s                |
+| Latency per reply, 95th percentile   | 17.8 s             | 10.4 s               |
+| Cost per task at Google's list price | $0.0051            | $0.0044              |
 
 The first run used `gemini-3.5-flash-lite` alone against the live site. The second used Genie's
-real model chain against a local production build of the current code.
+real model chain against a local production build, before voice, group orders and request limits were
+added. Since then only requests 1, 5 and 12 have been run again, and all three passed.
 
 **What the failures changed**
 

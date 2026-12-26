@@ -3,10 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Preference } from "@/lib/genie/memory";
+import type { Usual } from "@/lib/genie/usuals";
 import { api, asFailure } from "@/lib/http/client";
 
+type Props = { preferences: Preference[]; usuals: Usual[] };
+
 /** What Genie remembers, so the user can see it and take it back. */
-export function MemoryPanel({ preferences }: { preferences: Preference[] }) {
+export function MemoryPanel({ preferences, usuals }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -29,7 +32,7 @@ export function MemoryPanel({ preferences }: { preferences: Preference[] }) {
       <h2 className="text-lg font-bold">Genie remembers</h2>
       {preferences.length === 0 ? (
         <p className="text-muted mt-1 text-sm">
-          Nothing yet. Tell Genie something like “I prefer mild food”.
+          No tastes saved yet. Tell Genie something like “I prefer mild food”.
         </p>
       ) : (
         <ul className="divide-line mt-1 divide-y text-sm">
@@ -48,6 +51,21 @@ export function MemoryPanel({ preferences }: { preferences: Preference[] }) {
             </li>
           ))}
         </ul>
+      )}
+      {usuals.length > 0 && (
+        <>
+          <h3 className="mt-3 text-sm font-bold">From your past orders</h3>
+          <ul className="divide-line mt-1 divide-y text-sm">
+            {usuals.map(({ restaurant, items, times }) => (
+              <li key={restaurant.id} className="py-2">
+                {items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}
+                <span className="text-muted block">
+                  {restaurant.name}, {times === 1 ? "once" : `${times} times`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       {message && (
         <p role="alert" className="text-chilli mt-2 text-sm">

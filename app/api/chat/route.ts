@@ -16,6 +16,7 @@ import { listPreferences, memoryTools } from "@/lib/genie/memory";
 import { genieModel, isUnavailable } from "@/lib/genie/model";
 import { buildInstructions } from "@/lib/genie/prompt";
 import { connectTwiggy } from "@/lib/genie/twiggy";
+import { listUsuals } from "@/lib/genie/usuals";
 import { readBody, withUser } from "@/lib/http/api";
 import { limitTries } from "@/lib/http/rate-limit";
 import { mcpHandler } from "@/lib/mcp/handler";
@@ -51,10 +52,11 @@ export const POST = withUser(
   async ({ db, user, request }) => {
     const conversation = await readConversation(request);
     await limitTries(db, "chat", user.userId);
-    const [token, cart, preferences] = await Promise.all([
+    const [token, cart, preferences, usuals] = await Promise.all([
       issueToken(db, user.userId, { label: "Genie", ttlDays: TOKEN_TTL_DAYS }),
       viewCart(db, user),
       listPreferences(db, user.userId),
+      listUsuals(db, user),
     ]);
     const twiggy = await connectTwiggy({
       url: new URL("/mcp", request.url).href,
@@ -69,6 +71,7 @@ export const POST = withUser(
         user,
         cart,
         preferences: preferences.map((p) => p.note),
+        usuals,
         language: replyLanguage(conversation.filter((m) => m.role === "user").map(textOf)),
         toolGuide: twiggy.instructions ?? "",
       }),

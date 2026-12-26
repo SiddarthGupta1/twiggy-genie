@@ -4,10 +4,11 @@ import { requirePageUser } from "@/lib/auth/current-user";
 import { getDb } from "@/lib/db/client";
 import { listPreferences } from "@/lib/genie/memory";
 import { indiaHour, mealAt } from "@/lib/genie/prompt";
+import { listUsuals } from "@/lib/genie/usuals";
 
 export const metadata: Metadata = { title: "Genie" };
 
-/** One idea for the time of day, then two that always make sense. */
+/** Ideas for the time of day. */
 const IDEAS: Record<ReturnType<typeof mealAt>, string> = {
   breakfast: "A light breakfast under ₹200",
   lunch: "Lunch that arrives in 30 minutes",
@@ -17,11 +18,25 @@ const IDEAS: Record<ReturnType<typeof mealAt>, string> = {
 
 export default async function GeniePage() {
   const { profile } = await requirePageUser();
-  const preferences = await listPreferences(getDb(), profile.userId);
+  const [preferences, usuals] = await Promise.all([
+    listPreferences(getDb(), profile.userId),
+    listUsuals(getDb(), profile),
+  ]);
+  const usual = usuals.find((u) => u.blocked === null);
   const starters = [
+    ...(usual
+      ? [`${usual.times > 1 ? "My usual" : "Same as last time"} from ${usual.restaurant.name}`]
+      : []),
     IDEAS[mealAt(indiaHour(new Date()))],
     "Something spicy under ₹300",
     "Kuch meetha chahiye, 200 ke andar",
   ];
-  return <GenieChat userId={profile.userId} starters={starters} preferences={preferences} />;
+  return (
+    <GenieChat
+      userId={profile.userId}
+      starters={starters}
+      preferences={preferences}
+      usuals={usuals}
+    />
+  );
 }

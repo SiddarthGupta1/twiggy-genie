@@ -15,6 +15,7 @@ import {
 import { rupees } from "@/lib/format";
 import type { Preference } from "@/lib/genie/memory";
 import type { Preview } from "@/lib/genie/trace";
+import type { Usual } from "@/lib/genie/usuals";
 import { CartPanel } from "../cart-panel";
 import { useCart } from "../cart-provider";
 import { MemoryPanel } from "./memory-panel";
@@ -23,13 +24,19 @@ import { speak, VoiceButton } from "./voice";
 
 const transport = new DefaultChatTransport({ api: "/api/chat" });
 const CART_TOOLS = ["add_to_cart", "place_order"];
-const MEMORY_TOOLS = ["remember_preference", "forget_preference"];
+/** A placed order can change what the user's usual is. */
+const MEMORY_TOOLS = ["remember_preference", "forget_preference", "place_order"];
 /** Close enough to the end of the page to keep following new messages. */
 const FOLLOW_PX = 80;
 
-type Props = { userId: string; starters: string[]; preferences: Preference[] };
+type Props = {
+  userId: string;
+  starters: string[];
+  preferences: Preference[];
+  usuals: Usual[];
+};
 
-export function GenieChat({ userId, starters, preferences }: Props) {
+export function GenieChat({ userId, starters, preferences, usuals }: Props) {
   const router = useRouter();
   const { cart, reload } = useCart();
   const { messages, setMessages, sendMessage, status, stop, error, clearError } = useChat({
@@ -240,7 +247,7 @@ export function GenieChat({ userId, starters, preferences }: Props) {
         <div className="hidden lg:block">
           <CartPanel />
         </div>
-        <MemoryPanel preferences={preferences} />
+        <MemoryPanel preferences={preferences} usuals={usuals} />
       </aside>
     </div>
   );

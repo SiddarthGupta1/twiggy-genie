@@ -112,9 +112,15 @@ async function runIntent(intent: Intent): Promise<Result> {
         cart: {
           total: cart.total,
           restaurant: cart.restaurant,
-          items: cart.items.map((i) => ({ ...i, dishId: i.dish_id, unitPrice: i.unit_price })),
+          items: cart.items.map((i) => ({
+            ...i,
+            dishId: i.dish_id,
+            unitPrice: i.unit_price,
+            spiceLevel: i.spice_level,
+          })),
         },
         preferences: [],
+        usuals: [],
         language: replyLanguage([...turns.map((t) => t.user), say.text]),
         toolGuide: twiggy.instructions ?? "",
         now: NOW,

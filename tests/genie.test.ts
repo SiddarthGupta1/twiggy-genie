@@ -11,6 +11,7 @@ import { createSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { listTokens, type AuthedUser } from "@/lib/auth/tokens";
 import { addToCart, viewCart } from "@/lib/commerce/cart";
 import { watchOrder } from "@/lib/commerce/live";
+import { previewGroupOrder, setGroupItem, startGroup } from "@/lib/commerce/groups";
 import { cancelOrder, placeOrder, previewOrder } from "@/lib/commerce/orders";
 import type { Db } from "@/lib/db/client";
 import { orders } from "@/lib/db/schema";
@@ -20,6 +21,7 @@ import { listPreferences, memoryTools } from "@/lib/genie/memory";
 import { withBackups } from "@/lib/genie/model";
 import { buildInstructions, indiaHour, mealAt } from "@/lib/genie/prompt";
 import { describeStep } from "@/lib/genie/trace";
+import { listUsuals } from "@/lib/genie/usuals";
 import { createSeededDb, makeUser } from "./helpers/db";
 
 let ctx: Awaited<ReturnType<typeof createSeededDb>>;
@@ -321,6 +323,83 @@ describe("memory", () => {
   });
 });
 
+describe("the user's usual", () => {
+  const IDLI = "D0005"; // Also R001
+  const RASMALAI = "D0151"; // R007, contains dairy and tree nuts
+
+  /** Places an order that many days ago. */
+  async function ordered(lines: Record<string, number>, daysAgo: number, as = user) {
+    const at = new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000);
+    for (const [dishId, quantity] of Object.entries(lines)) {
+      await addToCart(db, as, { dishId, quantity });
+    }
+    const { confirmationId } = await previewOrder(db, as, at);
+    const place = (acknowledgeTotal?: number) =>
+      placeOrder(db, as, { confirmationId, acknowledgeTotal }, at);
+    return place().catch(async () => {
+      const { total } = await viewCart(db, as);
+      return place(total);
+    });
+  }
+  const summary = async (as = user) =>
+    (await listUsuals(db, as)).map((u) => ({
+      from: u.restaurant.name,
+      dishes: u.items.map((i) => `${i.quantity} × ${i.dishId}`),
+      times: u.times,
+    }));
+
+  it("is what they order most at each restaurant, with the latest quantities", async () => {
+    await ordered({ [DOSA]: 1 }, 9);
+    await ordered({ [IDLI]: 1 }, 5);
+    await ordered({ [DOSA]: 2 }, 3);
+    await ordered({ [RASMALAI]: 1 }, 1);
+    expect(await summary()).toEqual([
+      { from: "Chaat Hub 1", dishes: [`2 × ${DOSA}`], times: 2 },
+      { from: "Dosa Junction 7", dishes: [`1 × ${RASMALAI}`], times: 1 },
+    ]);
+  });
+
+  it("prefers the latest when nothing was ordered twice", async () => {
+    await ordered({ [DOSA]: 1 }, 9);
+    await ordered({ [IDLI]: 1 }, 5);
+    expect((await summary())[0].dishes).toEqual([`1 × ${IDLI}`]);
+  });
+
+  it("leaves out cancelled orders, group orders and other people's orders", async () => {
+    const cancelled = await ordered({ [DOSA]: 1 }, 0);
+    await cancelOrder(db, user, cancelled.id);
+
+    const { code } = await startGroup(db, user, "R001");
+    await setGroupItem(db, user, code, { dishId: IDLI, quantity: 1 });
+    const { confirmationId } = await previewGroupOrder(db, user, code);
+    await placeOrder(db, user, { confirmationId });
+
+    const neighbour = await makeUser(db, { diet: "veg", city: "Bengaluru" });
+    await ordered({ [RASMALAI]: 1 }, 1, neighbour);
+    expect(await ordersOf(user)).toHaveLength(2);
+    expect(await summary()).toEqual([]);
+  });
+
+  it("says when it isn't possible any more, and why", async () => {
+    await ordered({ [DOSA]: 1, [IDLI]: 1 }, 2);
+    await ordered({ [RASMALAI]: 1 }, 1);
+    const [rasmalai, dosa] = await listUsuals(db, { ...user, allergens: ["dairy"] });
+    expect(rasmalai.blocked).toContain("contains dairy");
+    expect(dosa.blocked).toBeNull();
+    const [moved] = await listUsuals(db, { ...user, city: "Pune" });
+    expect(moved.blocked).toContain("can't deliver to Pune");
+  });
+
+  it("reaches Genie with the dish ids it needs to order it again", async () => {
+    await ordered({ [DOSA]: 2 }, 1);
+    const model = scripted(["The usual?"]);
+    await ask(model);
+    expect(JSON.stringify(model.doStreamCalls[0].prompt)).toContain(
+      `2 × Mysore Masala Dosa (${DOSA}) from Chaat Hub 1, ordered once`,
+    );
+  });
+});
+
 describe("live order updates", () => {
   async function placed() {
     await addToCart(db, user, { dishId: DOSA });
@@ -390,6 +469,7 @@ describe("what Genie is told", () => {
       cart,
       user: { ...user, allergens: ["peanut"], addressText: "12 MG Road" } as AuthedUser,
       preferences: ["likes dosa"],
+      usuals: [],
       language: "Hinglish",
       toolGuide: "GUIDE",
     });
@@ -399,6 +479,7 @@ describe("what Genie is told", () => {
       "Bengaluru",
       "₹500",
       "likes dosa",
+      "no past orders",
       "GUIDE",
       "2 × Mysore Masala Dosa (D0001",
     ]) {

@@ -273,26 +273,41 @@ so there is no background job to keep running. Set `SIM_SPEED=10` to run ten tim
 
 ## AI usage log
 
-I used **Claude Code (Claude Opus 5.6)** for the whole project. It wrote most of the code, tests and
-documents, working from the assignment brief and my instructions, one part at a time. I set up the
-accounts, keys, database and hosting, ran and tried each part, connected it to Claude Desktop, and
-made the commits and deployments.
+I built this with **Claude Code**. It proposed the tech stack and the design, and
+wrote 70% of the code, tests and documents from the assignment brief and my instructions, one part
+at a time.
 
-| Day    | What was built with it                                                               |
-| ------ | ------------------------------------------------------------------------------------ |
-| 22 Dec | Reading the brief and dataset, the plan, project setup                               |
-| 23 Dec | Database, dataset loading, injection cleaning, `POST /api/eval/token`                |
-| 24 Dec | Search, cart, checkout, order stages, the website, the MCP server, the Connect page  |
-| 25 Dec | Genie: agent, chat page, memory, live status. The eval script and its first full run |
-| 26 Dec | Fixes from the evals, request limits, voice, group orders, documents                 |
+**What I did**
 
-Mistakes in the AI's own work that testing found, and what changed:
+- Set up the accounts, API keys, database, GitHub repository and Vercel project.
+- Decided when to move on to the next part, and made the commits and deployments.
+- Checked the website in the browser, connected Claude Desktop to the MCP server, and tried Genie by
+  text and with a real microphone.
 
-- Genie asked for the second yes on a large order again and again, because previewing made a new id
-  each time. The server now remembers that it asked about that exact cart.
-- The first fix for that went too far: after clearing and refilling the cart, one yes was enough. Any
-  change to the cart now starts the question over.
-- Removing the last dish forgot an allergy mentioned in the chat, so a swap could bring it back.
-- The Connect page copied a private Vercel address that Claude Desktop couldn't reach.
+**What Claude Code did**
 
-Genie itself runs on Google's Gemini models.
+| Day    | Work                                                                                        |
+| ------ | ------------------------------------------------------------------------------------------- |
+| 22 Dec | Read the brief and dataset, wrote the plan, set up the project                              |
+| 23 Dec | Database, dataset loading, cleaning of injected text, `POST /api/eval/token`                |
+| 24 Dec | Search, cart, checkout, order stages, the website, the MCP server, the Connect page         |
+| 25 Dec | Genie: agent, chat page, memory, live status. The eval script, its full runs and the fixes  |
+| 26 Dec | Request limits, demo logins, voice, group orders, this README and the architecture document |
+
+It also ran the automated tests and the evals, and broke safety rules on purpose to check that the
+tests would notice.
+
+**Mistakes in the AI's work, and how they were found**
+
+- **Claude Desktop couldn't connect.** I hit this when I tried it: the Connect page copied a private
+  Vercel address. It now always shows the public one.
+- **Genie crashed after asking for the second yes.** The evals found it. No tools are offered at that
+  point now ([more](#evals)).
+- **Genie asked for the second yes again and again,** because each preview made a new id. The server
+  now remembers that it asked about that exact cart.
+- **The first fix for that went too far.** After clearing and refilling the cart, one yes was enough.
+  Any change to the cart now starts the question over.
+- **An allergy mentioned in the chat was forgotten** when the last dish was removed, so a swap could
+  bring it back. The cart now keeps it.
+
+Genie itself runs on Google's Gemini models, not Claude.

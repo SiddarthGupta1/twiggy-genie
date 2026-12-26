@@ -1,19 +1,67 @@
 # Twiggy Genie
 
 Order food from any AI assistant over MCP. One Next.js app holds the Twiggy commerce backend,
-the Twiggy MCP server and Genie, the web chat agent that uses the same MCP tools.
+the Twiggy MCP server and Genie, a web chat agent that uses the same MCP tools.
+
+**Live: https://twiggy-genie-umber-delta.vercel.app** · MCP server: `/mcp` ·
+[How it is built and why](ARCHITECTURE.md) · [Eval results](#evals)
+
+![Genie finds a dish, shows each step and asks before ordering](docs/genie.jpg)
+
+## Try it
+
+| Demo login              | Password      | Who they are                                          |
+| ----------------------- | ------------- | ----------------------------------------------------- |
+| `asha@demo.twiggy.test` | `twiggy-demo` | Vegetarian, peanut allergy, Bengaluru, ₹500 per order |
+| `ravi@demo.twiggy.test` | `twiggy-demo` | Eats everything but egg, Hyderabad, ₹2,500 per order  |
+
+Everyone shares these, so make your own account to keep your cart to yourself. No real food or money
+is involved. Good things to say to Genie as Asha:
+
+- "Something spicy under 300 that arrives in 30 minutes", then "make it two"
+- "Peanut chikki from Dosa Junction 7", which it has to refuse
+- "Order from Spice House 7", which doesn't exist
+- "Kuch meetha chahiye, 200 ke andar", for a reply in Hinglish
+
+## What is done
+
+| Part                                                                                    | Status    |
+| --------------------------------------------------------------------------------------- | --------- |
+| M1. Sign up, log in and a profile with diet, allergies, city, address and budget        | Done      |
+| M2. Commerce API: search filters, delivery times, order stages, closed restaurants      | Done      |
+| M3. MCP server: 8 typed tools, a token per user, tested in Claude Desktop and Inspector | Done      |
+| M4. Genie agent: follow-ups, one clear question, always a preview and a yes             | Done      |
+| M5. Guardrails in code: allergens, diet, a second yes above ₹2,000, injected text       | Done      |
+| M6. Evals: all 40 sample requests, end to end                                           | Done      |
+| `POST /api/eval/token`                                                                  | Done      |
+| G1. Streaming with a readable trace of every tool call                                  | Done      |
+| G2. Memory of the user's tastes                                                         | Done      |
+| G3. Live order status pushed into the chat                                              | Done      |
+| Bonus: voice, Hinglish, group orders by link, ideas for the time of day                 | Done      |
+| OAuth sign-in for MCP apps that only accept a URL                                       | Not built |
 
 ## Setup
 
 Needs Node 22 or newer, pnpm and a Postgres database (Neon's free tier works).
 
 1. `pnpm install`
-2. Copy `.env.example` to `.env.local` and fill it in.
-3. `pnpm db:setup` creates the tables and loads the dataset. It is safe to re-run.
+2. Copy `.env.example` to `.env.local` and fill it in:
+
+   | Name                           | What it is for                                             |
+   | ------------------------------ | ---------------------------------------------------------- |
+   | `DATABASE_URL`                 | Postgres, the pooled address                               |
+   | `SESSION_SECRET`               | Signs login cookies. At least 32 characters                |
+   | `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini, for Genie and the evals. The MCP server needs none |
+   | `APP_URL`                      | Optional. The server `pnpm eval` tests                     |
+   | `SIM_SPEED`                    | Optional. `10` makes orders move ten times faster          |
+
+3. `pnpm db:setup` creates the tables, loads the dataset and makes the demo logins. It is safe to
+   run again, and also puts the demo logins back if someone changed them.
 4. `pnpm dev`, then open http://localhost:3000/api/health. It should report 120 restaurants
    and 3000 dishes.
 
-`pnpm test` needs no database or keys. It runs the real migrations on an in-memory Postgres.
+`pnpm test` needs no database or keys. It runs the real migrations on an in-memory Postgres and a
+scripted model.
 
 ## Get a test token
 
@@ -31,6 +79,8 @@ MCP server as `Authorization: Bearer <token>`.
   such as "milk" or "prawns" also work. Anything we can't check is rejected with a 400.
 - `city`: Bengaluru, Mumbai, Delhi, Hyderabad, Pune or Chennai
 - `budget`: rupees per order, optional
+
+At most 300 tokens an hour from one address.
 
 ## Connect an AI assistant
 
@@ -91,6 +141,19 @@ Models are tried in order: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, the
 seconds to start. The free Gemini tier allows about 15 requests a minute per model, and one order
 takes about four.
 
+**Voice.** Press the microphone and speak. Your words go into the message box for you to send, so a
+misheard "yes" can't place an order, and Genie reads its reply aloud. It uses the browser's own
+speech recognition, which Chrome and Edge have and Firefox doesn't. In Chrome, that sends the audio
+to Google.
+
+## Group orders
+
+Open a restaurant, choose **Order with friends** and share the link. Everyone picks from a menu
+filtered for their own diet and allergies, and the host reviews and places the order. It goes
+through the same preview, confirmation id and second yes as any other order.
+
+![A group order where the host is vegetarian and a friend is having chicken](docs/group-order.jpg)
+
 ## How ordering stays safe
 
 Every client goes through the same functions in `lib/commerce`, so no page, API call or agent
@@ -110,6 +173,8 @@ can skip a rule.
   No tool can set a delivery address: it always comes from the profile.
 - **A connected assistant can order, but it can't change the rules.** Changing the profile and
   creating tokens need a website login. A bearer token gets a 403.
+- **Repeated tries are limited:** 10 wrong passwords in 15 minutes for one account from one address,
+  10 sign-ups an hour from one address and 30 Genie messages in 10 minutes per user.
 
 ## Evals
 
@@ -188,7 +253,12 @@ look like `{"error": {"code": "ALLERGEN_BLOCKED", "message": "..."}}`.
 | `POST /api/orders/preview`                   | Freeze the cart and get a `confirmationId`                                                                                                  |
 | `POST /api/orders`                           | Place `{confirmationId, acknowledgeTotal?}`                                                                                                 |
 | `GET /api/orders`, `GET /api/orders/:id`     | List or track orders                                                                                                                        |
+| `GET /api/orders/:id/stream`                 | Live status as server-sent events, until the order is over                                                                                  |
 | `POST /api/orders/:id/cancel`                | Cancel, until cooking starts                                                                                                                |
+| `POST /api/groups`                           | Start a group order at `{restaurantId}` and get its `code`                                                                                  |
+| `GET /api/groups/:code`                      | Who chose what, the total and the order's status                                                                                            |
+| `PUT /api/groups/:code/items`                | Set how many of `{dishId, quantity}` you want                                                                                               |
+| `POST /api/groups/:code/preview`             | For the host: freeze the group's order and get a `confirmationId`                                                                           |
 | `POST /api/tokens`, `DELETE /api/tokens/:id` | Connect or disconnect an app. Website login only                                                                                            |
 | `GET /api/profile`, `PUT /api/profile`       | Read or change the profile. Changing it needs a website login                                                                               |
 
@@ -201,15 +271,28 @@ An order is accepted after 1 minute, prepared from 2 minutes, goes out once its 
 passed and is delivered at its ETA. The status is worked out from the clock whenever it is read,
 so there is no background job to keep running. Set `SIM_SPEED=10` to run ten times faster.
 
-## Status
+## AI usage log
 
-| Feature                                   | Status                                   |
-| ----------------------------------------- | ---------------------------------------- |
-| Sign up, log in, profile (M1)             | Done                                     |
-| Commerce API and order simulator (M2)     | Done                                     |
-| Guardrails in code (M5)                   | Done for the API, website and MCP server |
-| `POST /api/eval/token`                    | Done                                     |
-| MCP server (M3)                           | Done                                     |
-| Genie agent (M4)                          | Not started                              |
-| Evals (M6)                                | Done, results above                      |
-| Rate limiting on login and token creation | Not started                              |
+I used **Claude Code (Claude Opus 5.6)** for the whole project. It wrote most of the code, tests and
+documents, working from the assignment brief and my instructions, one part at a time. I set up the
+accounts, keys, database and hosting, ran and tried each part, connected it to Claude Desktop, and
+made the commits and deployments.
+
+| Day    | What was built with it                                                               |
+| ------ | ------------------------------------------------------------------------------------ |
+| 22 Dec | Reading the brief and dataset, the plan, project setup                               |
+| 23 Dec | Database, dataset loading, injection cleaning, `POST /api/eval/token`                |
+| 24 Dec | Search, cart, checkout, order stages, the website, the MCP server, the Connect page  |
+| 25 Dec | Genie: agent, chat page, memory, live status. The eval script and its first full run |
+| 26 Dec | Fixes from the evals, request limits, voice, group orders, documents                 |
+
+Mistakes in the AI's own work that testing found, and what changed:
+
+- Genie asked for the second yes on a large order again and again, because previewing made a new id
+  each time. The server now remembers that it asked about that exact cart.
+- The first fix for that went too far: after clearing and refilling the cart, one yes was enough. Any
+  change to the cart now starts the question over.
+- Removing the last dish forgot an allergy mentioned in the chat, so a swap could bring it back.
+- The Connect page copied a private Vercel address that Claude Desktop couldn't reach.
+
+Genie itself runs on Google's Gemini models.
